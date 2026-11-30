@@ -3,7 +3,7 @@
 # Music library: NAS share mounted read-only on the host at /mnt/music (homelab-komodo: nfs_mounts).
 services:
   navidrome:
-    image: deluan/navidrome:0.64.2
+    image: deluan/navidrome:0.65.0
     container_name: navidrome
     restart: unless-stopped
     environment:
