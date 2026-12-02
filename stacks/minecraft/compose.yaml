@@ -123,7 +123,8 @@ services:
       - lazymc.time.sleep_after=600
       - lazymc.time.minimum_online_time=300
       - lazymc.join.methods=hold,kick
-      - lazymc.join.hold.timeout=25
+      # Start takes 27-28 s (lazymc log, 2026-12-02); the client gives up after 30 s, so 29 is the maximum.
+      - lazymc.join.hold.timeout=29
       # No motd.from_server: it would replace these state messages with the cached server MOTD.
       - lazymc.motd.sleeping=☠ Server schläft – beitreten zum Starten
       - lazymc.motd.starting=§2☻ Server startet …
