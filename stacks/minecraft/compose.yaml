@@ -90,6 +90,9 @@ services:
       # Modrinth version IDs (identified by file hash on 2026-11-07), dependencies listed explicitly.
       # From macaws-furniture on: furniture mods (added 2026-11-25). They add real blocks, so every
       # client needs the same versions installed. Their only dependency is fabric-api.
+      # From lithostitched on: world generation Terralith + Tectonic (added 2026-12-02), server only,
+      # both need lithostitched. They only shape chunks generated from then on; existing chunks stay,
+      # so there are hard edges at the old border. Terralith cannot be removed from the world again.
       MODRINTH_PROJECTS: |
         fabric-api:UWwhUX3k
         polymer:561YnR5f
@@ -103,6 +106,9 @@ services:
         paladins-furniture:8PSAMxze
         skniros-furniture:n6uG34xf
         ketkets-furnicraft:pTsJOSvm
+        lithostitched:sGGUpIGT
+        tectonic:tGbplDzo
+        terralith:OxfI2n80
       MODRINTH_DOWNLOAD_DEPENDENCIES: none
     volumes:
       - /srv/data/minecraft:/data
