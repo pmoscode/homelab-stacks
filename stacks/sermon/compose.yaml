@@ -93,14 +93,18 @@ services:
       # A file mount on purpose: a directory would hide the image's TimescaleDB init scripts. Only
       # read when the data directory is initialized.
       - ./initdb/010-roles.sh:/docker-entrypoint-initdb.d/010-roles.sh:ro
+      # The health check of SerMon's compose (copy of deploy/compose/postgres/health.sh, SerMon V1-34,
+      # ADR 0046): updates the TimescaleDB extension after a new image before migrate and the server.
+      - ./postgres/health.sh:/usr/local/bin/sermon-health:ro
     tmpfs: [/var/run/postgresql, /tmp]
     shm_size: 256mb
     networks: [internal]
     healthcheck:
-      # Over TCP: during the first initialization a temporary server answers on the socket only.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d sermon"]
+      # Ready over TCP and the TimescaleDB extension of every database at the version of the image
+      # (an update after a new image takes seconds, hence the timeout).
+      test: ["CMD", "sh", "/usr/local/bin/sermon-health"]
       interval: 5s
-      timeout: 3s
+      timeout: 60s
       retries: 30
 
   # Applies the migrations as the schema owner and exits; the server waits for it. The first
