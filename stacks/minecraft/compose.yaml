@@ -1,8 +1,10 @@
 # Minecraft (Fabric 26.2, creative, LAN only), from LXC 104 on the old Proxmox. Same image build,
 # Minecraft, Fabric and mod versions as there (pinned, itzg would otherwise update at every start).
 #
-# lazymc keeps the server stopped while nobody plays: it answers the server list ping itself
-# ("sleeping" MOTD), starts the container on the first join and stops it after sleep_after.
+# lazymc starts the server (on its own start via probe_on_start, or on the first join) and
+# answers the server list ping while it is down. Since 2026-12-06 it no longer puts the server
+# to sleep (sleep_after = one year): with 108 mods a cold start takes about 32 s, longer than a
+# client can be held (30 s). An empty server pauses itself after 60 s (Minecraft), so it only costs RAM.
 # Clients connect to ${MC_HOST} (port 25565 = lazymc). The server container has no restart
 # policy, lazymc alone starts and stops it. Komodo alerts are off for this stack (komodo/minecraft.toml),
 # Gatus checks that lazymc answers.
@@ -126,7 +128,7 @@ services:
       # Wake the server once when lazymc starts, so the server list shows the real version.
       - lazymc.server.probe_on_start=true
       - lazymc.server.wake_whitelist=true
-      - lazymc.time.sleep_after=600
+      - lazymc.time.sleep_after=31536000
       - lazymc.time.minimum_online_time=300
       - lazymc.join.methods=hold,kick
       # Start takes 27-28 s (lazymc log, 2026-12-02); the client gives up after 30 s, so 29 is the maximum.

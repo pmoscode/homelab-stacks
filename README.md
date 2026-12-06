@@ -86,7 +86,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `paperless`  | `paperless.apps.lan`                  | intern, Postgres (`db`), eigenes Redis, consume auf dem NAS |
 | `opencloud`  | `cloud.apps.lan`                      | intern, PosixFS auf dem NAS (`/mnt/opencloud`), eingebauter IdP |
 | `vaultwarden`    | `vault.pmsys.dev`                  | öffentlich, SQLite, Admin-Token/SMTP in `config.json`      |
-| `minecraft`  | `mc.apps.lan:25565`, Karte `:8080`    | intern, Fabric 26.2, lazymc startet den Server bei Bedarf, Komodo-Alarme aus |
+| `minecraft`  | `mc.apps.lan:25565`, Karte `:8080`    | intern, Fabric 26.2, läuft dauerhaft (lazymc startet ihn, legt ihn nicht schlafen), Komodo-Alarme aus |
 | `sermon`     | `sermon.apps.lan`, Agents `:8443`     | intern, SerMon-Testbetrieb (Release-Kandidat), eigene TimescaleDB und Loki, Netz `sermon_edge`, Secrets als Dateien (homelab-komodo, Rolle `sermon_server`) |
 
 ## Komodo-Ressourcen außer Stacks
@@ -126,6 +126,6 @@ Nach dem Merge den Stack in Komodo deployen (Stack → Deploy) und kurz prüfen,
 
 **Minecraft nach einem Deploy:** Ändert sich nur der Service `mc`, erstellt Komodo nur diesen neu und startet ihn
 selbst, an lazymc vorbei. lazymc stoppt ihn dann hart und bleibt danach bei „Server startet …“ hängen, Spieler
-laufen in den 25-s-Timeout. Deshalb nach jedem Deploy den Service `lazymc` neu starten (Komodo: Stack → Services →
+laufen in den Timeout. Deshalb nach jedem Deploy den Service `lazymc` neu starten (Komodo: Stack → Services →
 `lazymc` → Restart). Ein Hinweis darauf im Log von `minecraft-lazymc`: „Failed to stop server, no more suitable
 stopping method“, danach „Received command to start group“ ohne „Starting container“.
