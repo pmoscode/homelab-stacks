@@ -88,7 +88,7 @@ services:
       ENFORCE_SECURE_PROFILE: "FALSE"
       ENABLE_WHITELIST: "TRUE"
       RESOURCE_PACK: http://${MC_HOST}:8080/resource_pack.zip
-      RESOURCE_PACK_SHA1: fabd978082542579247408760ef14e097e5544a8
+      RESOURCE_PACK_SHA1: 9c15563e2d8b823b63891c7d2f71f0a3dbc1d84b
       # Modrinth version IDs (identified by file hash on 2026-11-07), dependencies listed explicitly.
       # From macaws-furniture on: furniture mods (added 2026-11-25). They add real blocks, so every
       # client needs the same versions installed. Their only dependency is fabric-api.
@@ -99,6 +99,10 @@ services:
       # Polymer mods like polydecorations: clients need no mod, only the resource pack, which Polymer
       # builds with /polymer generate-pack. Copy polymer/resource_pack.zip to squaremap/web and
       # update RESOURCE_PACK_SHA1 after every change to a Polymer mod.
+      # From improved-weather on: weather data pack as a mod (sandstorms, blizzards, snow cover; added
+      # 2026-12-06). Floods and savanna fires are switched off in the world (scoreboard, see the mod's
+      # menu: /function .menu:mcs_weather). Its optional rain/snow textures are world/resources.zip,
+      # which Polymer merges into the resource pack (include_zips in config/polymer/resource-pack.json).
       MODRINTH_PROJECTS: |
         fabric-api:UWwhUX3k
         polymer:561YnR5f
@@ -117,6 +121,7 @@ services:
         terralith:OxfI2n80
         polyfactory:VaqgsctO
         polydex:wqzSxvmz
+        improved-weather:s9zPh9Qf
       MODRINTH_DOWNLOAD_DEPENDENCIES: none
     volumes:
       - /srv/data/minecraft:/data
