@@ -111,7 +111,7 @@ services:
   # installation runs "init" here instead (homelab-komodo: task sermon-init).
   migrate:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.6@sha256:fecd5d80bb2e0df5f58bcc8722b4f49e0cb8f1c5da469661f9f1d9373f30c8d2
+    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.7@sha256:3f1c4866effa9797ac0c5381df56fe18fada6bcf9771baeba3c353bdee030edb
     command: ["migrate"]
     restart: "no"
     environment:
@@ -126,7 +126,7 @@ services:
 
   server:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.6@sha256:fecd5d80bb2e0df5f58bcc8722b4f49e0cb8f1c5da469661f9f1d9373f30c8d2
+    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.7@sha256:3f1c4866effa9797ac0c5381df56fe18fada6bcf9771baeba3c353bdee030edb
     container_name: sermon
     environment: *server-environment
     secrets: [database_url, smtp_username, smtp_password]
@@ -156,7 +156,7 @@ services:
   #   docker compose run --rm --no-deps -T backup > /srv/backup/sermon/sermon-<time>.backup
   backup:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.6@sha256:fecd5d80bb2e0df5f58bcc8722b4f49e0cb8f1c5da469661f9f1d9373f30c8d2
+    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.7@sha256:3f1c4866effa9797ac0c5381df56fe18fada6bcf9771baeba3c353bdee030edb
     command: ["backup", "--out", "-"]
     restart: "no"
     profiles: [backup]
@@ -179,7 +179,7 @@ services:
   # deleted again afterwards.
   restore:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.6@sha256:fecd5d80bb2e0df5f58bcc8722b4f49e0cb8f1c5da469661f9f1d9373f30c8d2
+    image: ghcr.io/pmoscode/sermon-server:1.0.0-rc.7@sha256:3f1c4866effa9797ac0c5381df56fe18fada6bcf9771baeba3c353bdee030edb
     command: ["restore", "--in", "-", "--install-master-keys", "/var/lib/sermon/master_keys"]
     restart: "no"
     profiles: [restore]
