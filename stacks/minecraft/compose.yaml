@@ -86,13 +86,17 @@ services:
       ENFORCE_SECURE_PROFILE: "FALSE"
       ENABLE_WHITELIST: "TRUE"
       RESOURCE_PACK: http://${MC_HOST}:8080/resource_pack.zip
-      RESOURCE_PACK_SHA1: c97ecedfcb4b40b8f5b26bd9d68bb9766d2f2f3f
+      RESOURCE_PACK_SHA1: fabd978082542579247408760ef14e097e5544a8
       # Modrinth version IDs (identified by file hash on 2026-11-07), dependencies listed explicitly.
       # From macaws-furniture on: furniture mods (added 2026-11-25). They add real blocks, so every
       # client needs the same versions installed. Their only dependency is fabric-api.
       # From lithostitched on: world generation Terralith + Tectonic (added 2026-12-02), server only,
       # both need lithostitched. They only shape chunks generated from then on; existing chunks stay,
       # so there are hard edges at the old border. Terralith cannot be removed from the world again.
+      # From polyfactory on: PolyFactory (machines, added 2026-12-06) and Polydex (recipe viewer).
+      # Polymer mods like polydecorations: clients need no mod, only the resource pack, which Polymer
+      # builds with /polymer generate-pack. Copy polymer/resource_pack.zip to squaremap/web and
+      # update RESOURCE_PACK_SHA1 after every change to a Polymer mod.
       MODRINTH_PROJECTS: |
         fabric-api:UWwhUX3k
         polymer:561YnR5f
@@ -109,6 +113,8 @@ services:
         lithostitched:sGGUpIGT
         tectonic:tGbplDzo
         terralith:OxfI2n80
+        polyfactory:VaqgsctO
+        polydex:wqzSxvmz
       MODRINTH_DOWNLOAD_DEPENDENCIES: none
     volumes:
       - /srv/data/minecraft:/data
