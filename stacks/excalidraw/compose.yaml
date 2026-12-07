@@ -1,7 +1,10 @@
-# Excalidraw with self-hosted collaboration server (from k8s chart pmoscode-helm/excalidraw 0.18.0).
-# Stateless: no volumes, no database.
+# Excalidraw with self-hosted collaboration server and storage server (like k8s chart pmoscode-helm/excalidraw 0.18.1).
 # The browser connects to the collab server directly, so ws-${EXCALIDRAW_HOST}
 # needs its own Zoraxy route (websockets enabled).
+# Share links and their images (and images of collab rooms) are stored by excalidraw-storage-server
+# in /srv/data/excalidraw/storage (UID 65532) instead of json.excalidraw.com / Firebase Storage.
+# Traefik routes /api/v2/ (scenes) and /v0/b/ (images, Firebase Storage API subset) on ${EXCALIDRAW_HOST} to it.
+# Images need HTTPS (the Firebase SDK always uses https://): Zoraxy terminates TLS for ${EXCALIDRAW_HOST}.
 services:
   excalidraw:
     image: pmoscode/excalidraw:v0.18.1
@@ -10,6 +13,10 @@ services:
     environment:
       APP_WS_OLD_SERVER_URL: https://oss-collab.excalidraw.com
       APP_WS_NEW_SERVER_URL: https://ws-${EXCALIDRAW_HOST}
+      APP_BACKEND_V2_OLD_URL: https://json.excalidraw.com/api/v2/
+      APP_BACKEND_V2_NEW_URL: /api/v2/
+      APP_FIREBASE_STORAGE_OLD_HOST: firebasestorage.googleapis.com
+      APP_FIREBASE_STORAGE_NEW_HOST: ${EXCALIDRAW_HOST}
     networks: [proxy]
     labels:
       - traefik.enable=true
@@ -27,6 +34,34 @@ services:
       - traefik.http.routers.excalidraw-collab.rule=Host(`ws-${EXCALIDRAW_HOST}`)
       - traefik.http.routers.excalidraw-collab.entrypoints=web
       - traefik.http.services.excalidraw-collab.loadbalancer.server.port=3002
+
+  # Distroless image (no shell, no wget): no Docker healthcheck, the server serves /healthz.
+  excalidraw-storage:
+    image: pmoscode/excalidraw-storage-server:1.1.0
+    container_name: excalidraw-storage
+    restart: unless-stopped
+    user: "65532:65532"
+    read_only: true
+    environment:
+      DATA_DIR: /data
+      # public and without login: expire unused links and cap the disk usage
+      RETENTION_DAYS: "180"            # links neither created nor opened for 180 days
+      ROOM_FILES_RETENTION_DAYS: "30"  # images of collab rooms, by upload date
+      MAX_STORAGE_BYTES: "5368709120"  # 5 GiB, then new uploads are refused (existing links keep working)
+      CORS_ORIGIN: ""                  # same origin as the app, no CORS needed
+    volumes:
+      - /srv/data/excalidraw/storage:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.excalidraw-storage.rule=Host(`${EXCALIDRAW_HOST}`) && (PathPrefix(`/api/v2/`) || PathPrefix(`/v0/b/`))
+      - traefik.http.routers.excalidraw-storage.entrypoints=web
+      # explicit, so it always wins over the Host-only router of the app
+      - traefik.http.routers.excalidraw-storage.priority=100
+      - traefik.http.services.excalidraw-storage.loadbalancer.server.port=8080
 
 networks:
   proxy:
