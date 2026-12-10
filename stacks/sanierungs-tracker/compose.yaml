@@ -1,0 +1,37 @@
+# Sanierungs-Tracker (pmoscode/Sanierungs-Tracker, private image from the release workflow).
+# LAN-only: https://${SANIERUNG_HOST} (websecure, own CA).
+# SQLite, documents and the app's own daily backups in /srv/data/sanierungs-tracker (UID 65532).
+# Before the first deploy create it on the host, Docker would create it owned by root:
+#   install -d -o 65532 -g 65532 -m 0700 /srv/data/sanierungs-tracker
+# First start: the setup token is in the container log (Komodo: Stack -> Log), use it at /setup.
+# Distroless image (no shell, no wget): no Docker healthcheck, Gatus checks /health/ready.
+services:
+  sanierungs-tracker:
+    image: ghcr.io/pmoscode/sanierungs-tracker:0.1.0
+    container_name: sanierungs-tracker
+    restart: unless-stopped
+    user: "65532:65532"
+    environment:
+      SANIERUNG_MODE: server
+      SANIERUNG_DATA_DIR: /data
+      SANIERUNG_LISTEN: 0.0.0.0:8080
+      # Required in server mode; requests with another Host get 421 (Traefik passes the Host on).
+      SANIERUNG_BASE_URL: https://${SANIERUNG_HOST}
+      SANIERUNG_TIMEZONE: Europe/Berlin
+      SANIERUNG_LOG_LEVEL: info
+    volumes:
+      - /srv/data/sanierungs-tracker:/data
+    # SIGTERM stops the server in order (up to 10 s for requests), then closes the database.
+    stop_grace_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.sanierungs-tracker.rule=Host(`${SANIERUNG_HOST}`)
+      - traefik.http.routers.sanierungs-tracker.entrypoints=websecure
+      - traefik.http.services.sanierungs-tracker.loadbalancer.server.port=8080
+
+networks:
+  proxy:
+    external: true

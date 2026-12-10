@@ -1,0 +1,19 @@
+# App stack: no "deploy = true". New app without migration: deploy it once by hand in Komodo
+# (Stack -> Deploy) after creating the data directory (see stacks/sanierungs-tracker/compose.yaml).
+# The image is private on ghcr.io: Komodo logs in with the registry account from homelab-komodo
+# (vault_komodo_ghcr_username/vault_komodo_ghcr_token); registry_account must be that username.
+[[stack]]
+name = "sanierungs-tracker"
+description = "Renovation tracker (LAN only)"
+
+[stack.config]
+server = "apps-node-1"
+repo = "pmoscode/homelab-stacks"
+branch = "main"
+run_directory = "stacks/sanierungs-tracker"
+webhook_enabled = false
+registry_provider = "ghcr.io"
+registry_account = "pmoscode"
+environment = """
+SANIERUNG_HOST=sanierung.apps.lan
+"""
