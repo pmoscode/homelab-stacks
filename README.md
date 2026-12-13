@@ -82,6 +82,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `navidrome`  | `music.pmsys.dev`                     | öffentlich, Musik vom NAS (`/mnt/music`, nur lesend)        |
 | `audiobookshelf` | `books.pmsys.dev`                  | öffentlich, Hörbücher lokal (~90 GB), Version fest 2.35.0  |
 | `toniebox-manager` | `tonie.apps.lan`                  | intern, SQLite, distroless, Secrets `TONIEBOX_*`           |
+| `sanierungs-tracker` | `sanierung.apps.lan`                | intern, SQLite, privates Image (ghcr.io, Registry-Konto in Komodo), Datenordner vor dem ersten Deploy anlegen (UID 65532) |
 | `jdownloader` | `jd.apps.lan`                        | intern, Daten auf dem NAS (`/mnt/nas/jdownloader`)          |
 | `paperless`  | `paperless.apps.lan`                  | intern, Postgres (`db`), eigenes Redis, consume auf dem NAS |
 | `opencloud`  | `cloud.apps.lan`                      | intern, PosixFS auf dem NAS (`/mnt/opencloud`), eingebauter IdP |
@@ -115,6 +116,8 @@ gemergt. Die Übersicht steht im Issue „Dependency Dashboard“.
 - **Major-Updates** erst nach Haken im Dependency Dashboard, vorher Release Notes und Migrationshinweise lesen.
 - **Postgres** bekommt keine Major-Updates (17 → 18 braucht Dump und Restore), Minor-Updates schon.
 - **Toniebox-Manager** ist ausgenommen, das eigene Image hat nur Tags `main-<commit>`.
+- **Sanierungs-Tracker** (`ghcr.io/pmoscode/sanierungs-tracker`) ist ausgenommen: Das Image ist privat, Renovate sieht
+  die Tags nicht. Nach einem Release (Tag `vX.Y.Z` im Sanierungs-Tracker) den Tag `X.Y.Z` in der Compose-Datei von Hand setzen.
 - **SerMon** (`ghcr.io/pmoscode/sermon-server`): Tag und Digest, Versionen nach SemVer (vom Kandidaten `-rc.N` zum
   nächsten Kandidaten oder zum Release). Vor dem Merge die Signatur mit cosign prüfen und vergleichen, ob cosign den
   Digest des PRs nennt (Befehl im PR); `initdb/` und `loki/` mit `deploy/compose/` des Tags vergleichen. Nach dem

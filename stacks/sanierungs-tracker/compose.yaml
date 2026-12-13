@@ -7,7 +7,7 @@
 # Distroless image (no shell, no wget): no Docker healthcheck, Gatus checks /health/ready.
 services:
   sanierungs-tracker:
-    image: ghcr.io/pmoscode/sanierungs-tracker:0.1.0
+    image: ghcr.io/pmoscode/sanierungs-tracker:0.1.1
     container_name: sanierungs-tracker
     restart: unless-stopped
     user: "65532:65532"

@@ -29,6 +29,12 @@
       enabled: false,
     },
     {
+      description: 'Own private image (ghcr.io), Renovate cannot read its tags. Set the version by hand after a release.',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/pmoscode/sanierungs-tracker'],
+      enabled: false,
+    },
+    {
       description: 'Minecraft version, Fabric loader and mods are pinned in the environment, the image update only changes the launcher.',
       matchDatasources: ['docker'],
       matchPackageNames: ['itzg/minecraft-server'],

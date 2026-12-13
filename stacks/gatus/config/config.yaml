@@ -102,6 +102,11 @@ endpoints:
     <<: *internal
     url: https://tonie.apps.lan/health
     conditions: *internal-conditions
+  # /health/ready: 200 only with the database reachable
+  - name: Sanierungs-Tracker
+    <<: *internal
+    url: https://sanierung.apps.lan/health/ready
+    conditions: *internal-conditions
   # /readyz: 200 only with the database reachable
   - name: SerMon
     <<: *internal
