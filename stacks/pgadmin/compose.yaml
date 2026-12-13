@@ -5,7 +5,7 @@
 # On network "db" to reach the shared Postgres as host "postgres".
 services:
   pgadmin:
-    image: dpage/pgadmin4:9.19
+    image: dpage/pgadmin4:9.20
     container_name: pgadmin
     restart: unless-stopped
     environment:
