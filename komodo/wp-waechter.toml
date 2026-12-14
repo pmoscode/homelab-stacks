@@ -1,0 +1,22 @@
+# App stack: no "deploy = true". New app without migration: deploy it once by hand in Komodo
+# (Stack -> Deploy) after creating the data directory (see stacks/wp-waechter/compose.yaml).
+# The image is private on ghcr.io: Komodo logs in with the registry account from homelab-komodo
+# (vault_komodo_ghcr_username/vault_komodo_ghcr_token); registry_account must be that username.
+# WPW_MQTT_PASSWORD is a Komodo secret variable (homelab-komodo vault: vault_komodo_variables).
+[[stack]]
+name = "wp-waechter"
+description = "Heat pump monitor via ebusd (LAN only)"
+
+[stack.config]
+server = "apps-node-1"
+repo = "pmoscode/homelab-stacks"
+branch = "main"
+run_directory = "stacks/wp-waechter"
+webhook_enabled = false
+registry_provider = "ghcr.io"
+registry_account = "pmoscode"
+environment = """
+WPW_HOST=wp.apps.lan
+WPW_MQTT_HOST=10.0.3.150
+WPW_MQTT_PASSWORD=[[WPW_MQTT_PASSWORD]]
+"""

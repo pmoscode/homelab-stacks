@@ -107,6 +107,10 @@ endpoints:
     <<: *internal
     url: https://sanierung.apps.lan/health/ready
     conditions: *internal-conditions
+  - name: WP-Wächter
+    <<: *internal
+    url: https://wp.apps.lan/api/health
+    conditions: *internal-conditions
   # /readyz: 200 only with the database reachable
   - name: SerMon
     <<: *internal

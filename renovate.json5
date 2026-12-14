@@ -31,7 +31,7 @@
     {
       description: 'Own private image (ghcr.io), Renovate cannot read its tags. Set the version by hand after a release.',
       matchDatasources: ['docker'],
-      matchPackageNames: ['ghcr.io/pmoscode/sanierungs-tracker'],
+      matchPackageNames: ['ghcr.io/pmoscode/sanierungs-tracker', 'ghcr.io/pmoscode/wp-waechter'],
       enabled: false,
     },
     {

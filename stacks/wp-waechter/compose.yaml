@@ -1,0 +1,38 @@
+# WP-Wächter (pmoscode/WP-Waechter, private image from the release workflow).
+# Monitors the Vaillant heat pump via ebusd/MQTT (Mosquitto add-on on Home Assistant).
+# LAN-only: https://${WPW_HOST} (websecure, own CA). No login in the app: keep it LAN-only.
+# Observe mode: only reads from the eBUS (MQTT .../get requests), never writes.
+# SQLite in /srv/data/wp-waechter (UID 65532). Before the first deploy create it on the host,
+# Docker would create it owned by root:
+#   install -d -o 65532 -g 65532 -m 0700 /srv/data/wp-waechter
+# Moving an existing database: stop the old instance first (same MQTT client id), copy
+# wpwaechter.db into the directory, chown 65532:65532.
+services:
+  wp-waechter:
+    image: ghcr.io/pmoscode/wp-waechter:0.1.0
+    container_name: wp-waechter
+    restart: unless-stopped
+    user: "65532:65532"
+    environment:
+      TZ: Europe/Berlin
+      WPW_MODE: observe
+      # IP address: homeassistant.local (mDNS) does not resolve inside the container.
+      WPW_MQTT__HOST: ${WPW_MQTT_HOST}
+      WPW_MQTT__USERNAME: wpwaechter
+      WPW_MQTT__PASSWORD: ${WPW_MQTT_PASSWORD}
+      WPW_HOMEASSISTANT__ENABLED: "false"
+      WPW_WEATHER__ENABLED: "false"
+    volumes:
+      - /srv/data/wp-waechter:/data
+    security_opt:
+      - no-new-privileges:true
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.wp-waechter.rule=Host(`${WPW_HOST}`)
+      - traefik.http.routers.wp-waechter.entrypoints=websecure
+      - traefik.http.services.wp-waechter.loadbalancer.server.port=8080
+
+networks:
+  proxy:
+    external: true
