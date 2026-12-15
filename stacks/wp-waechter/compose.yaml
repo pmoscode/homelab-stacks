@@ -9,7 +9,7 @@
 # wpwaechter.db into the directory, chown 65532:65532.
 services:
   wp-waechter:
-    image: ghcr.io/pmoscode/wp-waechter:0.1.0
+    image: ghcr.io/pmoscode/wp-waechter:0.2.0
     container_name: wp-waechter
     restart: unless-stopped
     user: "65532:65532"
