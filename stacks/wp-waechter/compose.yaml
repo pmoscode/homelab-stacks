@@ -21,7 +21,10 @@ services:
       WPW_MQTT__USERNAME: wpwaechter
       WPW_MQTT__PASSWORD: ${WPW_MQTT_PASSWORD}
       WPW_HOMEASSISTANT__ENABLED: "false"
-      WPW_WEATHER__ENABLED: "false"
+      # Open-Meteo forecast, location rounded to 0.1° (~10 km) on purpose.
+      WPW_WEATHER__ENABLED: "true"
+      WPW_WEATHER__LATITUDE: "52.1"
+      WPW_WEATHER__LONGITUDE: "10.8"
     volumes:
       - /srv/data/wp-waechter:/data
     security_opt:
