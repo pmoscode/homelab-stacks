@@ -9,7 +9,7 @@
 # wpwaechter.db into the directory, chown 65532:65532.
 services:
   wp-waechter:
-    image: ghcr.io/pmoscode/wp-waechter:0.3.0
+    image: ghcr.io/pmoscode/wp-waechter:0.4.0
     container_name: wp-waechter
     restart: unless-stopped
     user: "65532:65532"
@@ -25,6 +25,8 @@ services:
       WPW_WEATHER__ENABLED: "true"
       WPW_WEATHER__LATITUDE: "52.1"
       WPW_WEATHER__LONGITUDE: "10.8"
+      # Fixed tariff, energy price in EUR/kWh (costs in the UI and hints).
+      WPW_TARIFF__PRICE_EUR_PER_KWH: "0.2666"
     volumes:
       - /srv/data/wp-waechter:/data
     security_opt:
