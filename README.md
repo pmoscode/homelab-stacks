@@ -26,7 +26,7 @@ komodo/<name>.toml           Komodo-Ressourcen (Resource Sync liest den ganzen O
 | **Intern** `*.apps.lan`      | LAN → Traefik `:443` (DNS `*.apps.lan` → Tiny) | `websecure`      | Traefik, Wildcard `*.apps.lan` eigene CA |
 
 Das Zertifikat für `*.apps.lan` stellt Ansible aus (homelab-komodo, Rolle `tls_internal`) und legt es mit der
-dynamischen Traefik-Config unter `/srv/traefik` ab. `http://<app>.apps.lan` leitet auf HTTPS um.
+dynamischen Traefik-Config unter `/srv/traefik` ab. `http://apps.lan` und `http://<app>.apps.lan` leiten auf HTTPS um.
 
 Apps hängen am externen Netzwerk `proxy` und setzen Traefik-Labels. Öffentliche App:
 
