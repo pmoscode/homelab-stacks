@@ -123,8 +123,16 @@ services:
         polydex:wqzSxvmz
         improved-weather:s9zPh9Qf
       MODRINTH_DOWNLOAD_DEPENDENCIES: none
+      # Mod configs from ./config (world generation, Polymer resource pack) are copied to
+      # /data/config at every start. The mods rewrite their configs at startup, so the files on the
+      # server are always newer: without "false" itzg would skip them and ignore repo changes.
+      # The repo is the source: change these files here, not on the server (lost at the next start).
+      # terralith.json: sky islands off (2026-12-16). tectonic.json and lithostitched.json shape all
+      # new chunks, other values would leave hard edges to the chunks generated so far.
+      SYNC_SKIP_NEWER_IN_DESTINATION: "false"
     volumes:
       - /srv/data/minecraft:/data
+      - ./config:/config:ro
     labels:
       - lazymc.enabled=true
       - lazymc.group=minecraft
