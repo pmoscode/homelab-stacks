@@ -1,0 +1,31 @@
+{
+	"//": "These settings are easier to change in-game! Mod List -> Easy Elevators -> Config",
+	"Enable Easy Elevators": {
+		"//": "Whether Easy Elevators is enabled. When disabled, none of its features run and its other settings are hidden. Takes effect after a restart.",
+		"value": true
+	},
+	"elevatorBlocks": {
+		"//": "The resourcelocations of blocks that are considered to be an elevator block.",
+		"value": "minecraft:iron_block,minecraft:copper_block"
+	},
+	"elevatorChains": {
+		"//": "The resourcelocations of blocks that are considered to be an elevator chain.",
+		"value": "minecraft:iron_chain,minecraft:end_rod"
+	},
+	"minimumElevatorSize": {
+		"//": "The minimum size an elevator has to be. By default 3, which means a 3x3 area. min: 1, max: 33",
+		"value": 3
+	},
+	"maximumElevatorSize": {
+		"//": "The maximum size an elevator can be. By default 5, which means a 5x5 area. min: 1, max: 33",
+		"value": 5
+	},
+	"elevatorMustBeConnectedViaChains": {
+		"//": "Whether two iron blocks must be connected via a chain in order to function as an elevator.",
+		"value": true
+	},
+	"maximumChainlessElevatorHeight": {
+		"//": "The maximum amount of blocks the elevator can go up or down in one go with 'elevatorMustBeConnectedViaChains' disabled. More specifically, how many blocks the mod checks up and down to find another elevator block. min: 1, max: 1,000",
+		"value": 20
+	}
+}

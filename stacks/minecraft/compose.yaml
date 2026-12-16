@@ -129,6 +129,7 @@ services:
       # The repo is the source: change these files here, not on the server (lost at the next start).
       # terralith.json: sky islands off (2026-12-16). tectonic.json and lithostitched.json shape all
       # new chunks, other values would leave hard edges to the chunks generated so far.
+      # serilum/easyelevators.json: iron_chain instead of the chain ID removed in 26.x (2026-12-16).
       SYNC_SKIP_NEWER_IN_DESTINATION: "false"
     volumes:
       - /srv/data/minecraft:/data
