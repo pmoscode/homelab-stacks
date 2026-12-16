@@ -111,6 +111,11 @@ endpoints:
     <<: *internal
     url: https://wp.apps.lan/api/health
     conditions: *internal-conditions
+  # 503 when no ebusd value arrived for 10 min (collector down or MQTT/ebusd gone)
+  - name: WP-Wächter Datensammler
+    <<: *internal
+    url: https://wp.apps.lan/api/health/collector
+    conditions: *internal-conditions
   # /readyz: 200 only with the database reachable
   - name: SerMon
     <<: *internal

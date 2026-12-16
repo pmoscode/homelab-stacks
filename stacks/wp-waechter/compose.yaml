@@ -1,21 +1,35 @@
-# WP-Wächter (pmoscode/WP-Waechter, private image from the release workflow).
+# WP-Wächter (pmoscode/WP-Waechter, image from the release workflow).
 # Monitors the Vaillant heat pump via ebusd/MQTT (Mosquitto add-on on Home Assistant).
 # LAN-only: https://${WPW_HOST} (websecure, own CA). No login in the app: keep it LAN-only.
 # Observe mode: only reads from the eBUS (MQTT .../get requests), never writes.
+#
+# Two services from the same image, sharing the SQLite database (WAL, same host):
+# - collector: ebusd/MQTT and weather, the only writer. Keeps running when the web part is updated.
+# - web: UI, API and analysis, reads the database.
+# Each has its own image tag. For a release that only changes UI or analysis, bump the web tag
+# only: Komodo's "docker compose up -d" then recreates the web container and leaves the
+# collector running. Bump the collector tag when the release notes mention the collector.
+#
 # SQLite in /srv/data/wp-waechter (UID 65532). Before the first deploy create it on the host,
 # Docker would create it owned by root:
 #   install -d -o 65532 -g 65532 -m 0700 /srv/data/wp-waechter
 # Moving an existing database: stop the old instance first (same MQTT client id), copy
 # wpwaechter.db into the directory, chown 65532:65532.
+x-wpw-env: &wpw-env
+  TZ: Europe/Berlin
+  WPW_MODE: observe
+  # Fixed tariff, energy price in EUR/kWh (costs in the UI and hints).
+  WPW_TARIFF__PRICE_EUR_PER_KWH: "0.2666"
+
 services:
-  wp-waechter:
-    image: ghcr.io/pmoscode/wp-waechter:0.4.0
-    container_name: wp-waechter
+  wp-waechter-collector:
+    image: ghcr.io/pmoscode/wp-waechter:0.5.0
+    container_name: wp-waechter-collector
+    command: ["/app/backend/.venv/bin/wpwaechter", "collect"]
     restart: unless-stopped
     user: "65532:65532"
     environment:
-      TZ: Europe/Berlin
-      WPW_MODE: observe
+      <<: *wpw-env
       # IP address: homeassistant.local (mDNS) does not resolve inside the container.
       WPW_MQTT__HOST: ${WPW_MQTT_HOST}
       WPW_MQTT__USERNAME: wpwaechter
@@ -25,8 +39,26 @@ services:
       WPW_WEATHER__ENABLED: "true"
       WPW_WEATHER__LATITUDE: "52.1"
       WPW_WEATHER__LONGITUDE: "10.8"
-      # Fixed tariff, energy price in EUR/kWh (costs in the UI and hints).
-      WPW_TARIFF__PRICE_EUR_PER_KWH: "0.2666"
+    # The image's healthcheck probes the web server; the collector has none.
+    # Healthy while ebusd values arrive (last one at most 10 min old).
+    healthcheck:
+      test: ["CMD", "/app/backend/.venv/bin/wpwaechter", "check-collector"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+    volumes:
+      - /srv/data/wp-waechter:/data
+    security_opt:
+      - no-new-privileges:true
+
+  wp-waechter:
+    image: ghcr.io/pmoscode/wp-waechter:0.5.0
+    container_name: wp-waechter
+    command: ["/app/backend/.venv/bin/wpwaechter", "serve"]
+    restart: unless-stopped
+    user: "65532:65532"
+    environment:
+      <<: *wpw-env
     volumes:
       - /srv/data/wp-waechter:/data
     security_opt:
