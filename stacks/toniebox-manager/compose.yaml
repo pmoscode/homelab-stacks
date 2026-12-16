@@ -4,7 +4,7 @@
 # Distroless image (no shell, no wget): no Docker healthcheck, the app serves /health.
 services:
   toniebox-manager:
-    image: ghcr.io/pmoscode/toniebox-manager:main-b0708c5
+    image: ghcr.io/pmoscode/toniebox-manager:0.1.4
     container_name: toniebox-manager
     restart: unless-stopped
     user: "65532:65532"
