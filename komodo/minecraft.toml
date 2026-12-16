@@ -14,5 +14,7 @@ webhook_enabled = false
 send_alerts = false
 environment = """
 MC_HOST=mc.apps.lan
+# Portal link: map and resource pack (the game itself connects to mc.apps.lan)
+PORTAL_URL=http://mc.apps.lan:8080
 MC_RCON_PASSWORD=[[MC_RCON_PASSWORD]]
 """

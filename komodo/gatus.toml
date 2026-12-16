@@ -12,6 +12,7 @@ run_directory = "stacks/gatus"
 webhook_enabled = false
 environment = """
 GATUS_DATA=/volume1/docker/gatus
+PORTAL_URL=http://10.0.1.15:8080
 NTFY_TOPIC=[[NTFY_TOPIC]]
 GATUS_BACKUP_TOKEN=[[GATUS_BACKUP_TOKEN]]
 """

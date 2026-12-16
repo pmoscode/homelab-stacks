@@ -1,0 +1,44 @@
+# App portal on https://${PORTAL_HOST}/ (LAN only, websecure, own CA): all Komodo stacks with
+# description, state and link. Plain python image, the script is mounted (stdlib only, no build).
+# Link per stack: PORTAL_URL=<url> (or none) in the stack's environment (komodo/<stack>.toml),
+# otherwise the first *_HOST/*_DOMAIN value under one of PORTAL_DOMAINS. Stacks without a link are listed below.
+# Komodo: read-only service user "portal" (Read on stacks), API key as Komodo secret variables.
+# The app directory is mounted, not the file: git pull replaces the file (see stacks/gatus).
+# Changes to app/portal.py need a manual DeployStack (the sync only redeploys on TOML changes).
+services:
+  portal:
+    image: python:3.15.3-alpine3.25
+    container_name: portal
+    restart: unless-stopped
+    user: "65534:65534"
+    command: ["python", "-u", "-I", "/app/portal.py"]
+    environment:
+      KOMODO_URL: ${KOMODO_URL}
+      KOMODO_API_KEY: ${KOMODO_API_KEY}
+      KOMODO_API_SECRET: ${KOMODO_API_SECRET}
+      PORTAL_DOMAINS: ${PORTAL_DOMAINS}
+      PORTAL_EXTRA_LINKS: ${PORTAL_EXTRA_LINKS}
+      PORTAL_TITLE: Homelab
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/app:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.portal.rule=Host(`${PORTAL_HOST}`)
+      - traefik.http.routers.portal.entrypoints=websecure
+      - traefik.http.services.portal.loadbalancer.server.port=8080
+
+networks:
+  proxy:
+    external: true

@@ -13,4 +13,5 @@ run_directory = "stacks/zoraxy"
 webhook_enabled = false
 environment = """
 ZORAXY_DATA=/volume1/docker/zoraxy
+PORTAL_URL=http://10.0.1.15:8000
 """

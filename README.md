@@ -76,6 +76,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `gatus`      | `http://<nas>:8080` (LAN)             | auf `nas-ugreen`, HTTP- und Zertifikatsprüfung aller Apps, Alarm an ntfy, `deploy = true` |
 | `excalidraw` | `draw.pmsys.dev`, `ws-draw.pmsys.dev` | öffentlich, Collab-Server braucht eigene Route, Share-Links und Collab-Räume in `/srv/data/excalidraw/storage` (UID 65532) |
 | `homarr`     | `home.apps.lan`                       | intern, SQLite, Secret `HOMARR_SECRET_ENCRYPTION_KEY`       |
+| `portal`     | `apps.lan`                            | intern, Übersicht aller Stacks aus der Komodo-API (Service-User `portal`, nur Read), Secrets `PORTAL_KOMODO_API_*`, siehe unten |
 | `trmnl`      | `trmnl.pmsys.dev`                     | öffentlich, SQLite, Secret `TRMNL_APP_KEY`, `APP_URL` gesetzt |
 | `docmost`    | `docs.apps.lan`                       | intern, Postgres (`db`), eigenes Redis, Secrets `DOCMOST_*` |
 | `pgadmin`    | `pgadmin.apps.lan`                    | intern, Netzwerk `db`, Login aus der migrierten Config-DB   |
@@ -90,6 +91,27 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `vaultwarden`    | `vault.pmsys.dev`                  | öffentlich, SQLite, Admin-Token/SMTP in `config.json`      |
 | `minecraft`  | `mc.apps.lan:25565`, Karte `:8080`    | intern, Fabric 26.2, läuft dauerhaft (lazymc startet ihn, legt ihn nicht schlafen), Komodo-Alarme aus |
 | `sermon`     | `sermon.apps.lan`, Agents `:8443`     | intern, SerMon-Testbetrieb (Release-Kandidat), eigene TimescaleDB und Loki, Netz `sermon_edge`, Secrets als Dateien (homelab-komodo, Rolle `sermon_server`) |
+
+### Portal (`https://apps.lan/`)
+
+Listet alle Stacks aus Komodo mit Beschreibung (`description` der TOML), Zustand und Link, mit Suche
+(Enter öffnet den ersten Treffer). Der Link kommt aus dem `environment` des Stacks:
+
+- `PORTAL_URL=<url>` gewinnt, `PORTAL_URL=none` unterdrückt den Link (z. B. `ddns`).
+- Sonst der erste Wert einer Variablen `*_HOST` oder `*_DOMAIN` unter `pmsys.dev` oder `apps.lan` (`https://<wert>`).
+- Stacks ohne Link stehen unten unter „Ohne Weboberfläche“. Weitere Links (Komodo selbst) in `PORTAL_EXTRA_LINKS`.
+
+Eine neue App erscheint also ohne weiteren Schritt, sobald die Sync sie angelegt hat (Abruf höchstens alle 60 s).
+Das Skript (`stacks/portal/app/portal.py`, nur Standardbibliothek) läuft im offiziellen Python-Image, kein Build.
+Eine Änderung daran braucht `DeployStack` von Hand.
+
+Einrichtung (einmalig):
+
+1. Komodo: Service-User `portal` anlegen, Berechtigung Read auf Stacks, API-Key erzeugen.
+2. homelab-komodo: `PORTAL_KOMODO_API_KEY` und `PORTAL_KOMODO_API_SECRET` in `vault_komodo_variables`, `task site`.
+3. UniFi: DNS-Eintrag `apps.lan` → `10.0.1.230` (der Wildcard `*.apps.lan` deckt die Domain selbst nicht ab).
+   Das Zertifikat der Rolle `tls_internal` enthält `apps.lan` schon.
+4. Push, `task sync-repo`, dann Stack `portal` deployen.
 
 ## Komodo-Ressourcen außer Stacks
 

@@ -14,6 +14,8 @@ run_directory = "stacks/ddns"
 webhook_enabled = false
 environment = """
 DDNS_DOMAIN=pmsys.dev
+# No web UI (DDNS_DOMAIN would otherwise become the portal link)
+PORTAL_URL=none
 DESEC_TOKEN=[[DESEC_TOKEN]]
 NTFY_TOPIC=[[NTFY_TOPIC]]
 """

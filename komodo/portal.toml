@@ -1,0 +1,24 @@
+# App stack: no "deploy = true". Deploy once by hand in Komodo (Stack -> Deploy) after:
+#   - Komodo: service user "portal" with Read on stacks, API key for it
+#   - homelab-komodo vault (vault_komodo_variables): PORTAL_KOMODO_API_KEY, PORTAL_KOMODO_API_SECRET
+#   - UniFi DNS: apps.lan -> 10.0.1.230 (the wildcard *.apps.lan does not cover the bare domain)
+# The certificate of role tls_internal already contains apps.lan.
+# Links: PORTAL_URL=<url> in a stack's environment overrides the *_HOST detection (see compose.yaml).
+[[stack]]
+name = "portal"
+description = "Overview of all apps (LAN only)"
+
+[stack.config]
+server = "apps-node-1"
+repo = "pmoscode/homelab-stacks"
+branch = "main"
+run_directory = "stacks/portal"
+webhook_enabled = false
+environment = """
+PORTAL_HOST=apps.lan
+KOMODO_URL=http://10.0.1.230:9120
+KOMODO_API_KEY=[[PORTAL_KOMODO_API_KEY]]
+KOMODO_API_SECRET=[[PORTAL_KOMODO_API_SECRET]]
+PORTAL_DOMAINS=pmsys.dev,apps.lan
+PORTAL_EXTRA_LINKS=Komodo|http://10.0.1.230:9120|Stacks, Server und Deployments
+"""

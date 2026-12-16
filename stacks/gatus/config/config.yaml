@@ -139,6 +139,11 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
 
+  - name: Portal
+    <<: *internal
+    url: https://apps.lan/healthz
+    conditions: *internal-conditions
+
   # Infrastructure
   - name: Komodo Core
     group: infrastructure
