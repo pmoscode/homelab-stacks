@@ -160,10 +160,19 @@ endpoints:
     conditions:
       - "[STATUS] < 500"
 
-# Pushed by the nightly backup on apps-node-1 (homelab-komodo: role backup, key backup_apps-node-1).
+# Pushed by the nightly backup on each node (homelab-komodo: role backup, key backup_<host>).
 # Alarm on a failed run or when no report arrives for 25 h (timer missed, host down).
 external-endpoints:
   - name: apps-node-1
+    group: backup
+    token: "${GATUS_BACKUP_TOKEN}"
+    heartbeat:
+      interval: 25h
+    alerts:
+      - type: ntfy
+        failure-threshold: 1
+        success-threshold: 1
+  - name: apps-node-2
     group: backup
     token: "${GATUS_BACKUP_TOKEN}"
     heartbeat:

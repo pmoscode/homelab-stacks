@@ -29,3 +29,16 @@ mem_warning = 80.0
 mem_critical = 95.0
 disk_warning = 80.0
 disk_critical = 90.0
+
+[[server]]
+name = "apps-node-2"
+description = "Second Docker node, Debian 13"
+
+[server.config]
+enabled = true
+cpu_warning = 95.0
+cpu_critical = 99.0
+mem_warning = 80.0
+mem_critical = 95.0
+disk_warning = 80.0
+disk_critical = 90.0
