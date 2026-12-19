@@ -17,6 +17,8 @@
 x-authentik-env: &authentik-env
   TZ: Europe/Berlin
   AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+  # Required since 2026.x: without it the web worker refuses to boot (restart loop)
+  AUTHENTIK_WEB__BASE_URL: https://${AUTHENTIK_HOST}
   AUTHENTIK_POSTGRESQL__HOST: postgresql
   AUTHENTIK_POSTGRESQL__NAME: authentik
   AUTHENTIK_POSTGRESQL__USER: authentik
