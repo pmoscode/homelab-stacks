@@ -3,17 +3,17 @@
 #   - authentik: OIDC client "Outline" comes from stacks/authentik/blueprints/homelab.yaml (same
 #     OUTLINE_OIDC_CLIENT_ID/SECRET), only group "family" may sign in
 #   - homelab-komodo vault (vault_komodo_variables): OUTLINE_SECRET_KEY (openssl rand -hex 32),
-#     OUTLINE_UTILS_SECRET (openssl rand -hex 32), OUTLINE_DATABASE_URL, OUTLINE_OIDC_CLIENT_ID,
+#     OUTLINE_UTILS_SECRET (openssl rand -hex 32), OUTLINE_DATABASE_URL (postgres://outline:<hex>@postgres:5432/outline), OUTLINE_OIDC_CLIENT_ID,
 #     OUTLINE_OIDC_CLIENT_SECRET (both openssl rand -hex 32, also used by stack authentik), task site
-#   - data directory, database and role on the host (see stacks/outline/compose.yaml)
-#   - Zoraxy: rule wiki.pmsys.dev -> http://10.0.1.230:80 (stacks/zoraxy/README.md)
+#   - data directory on apps-node-2 (see stacks/outline/compose.yaml), Postgres is part of the stack
+#   - Zoraxy: rule wiki.pmsys.dev -> http://10.0.1.231:80 (stacks/zoraxy/README.md)
 # The first user who signs in creates the workspace and becomes its admin: sign in as peter first.
 [[stack]]
 name = "outline"
 description = "Wiki (public, login via authentik)"
 
 [stack.config]
-server = "apps-node-1"
+server = "apps-node-2"
 repo = "pmoscode/homelab-stacks"
 branch = "main"
 run_directory = "stacks/outline"

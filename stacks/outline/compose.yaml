@@ -1,12 +1,12 @@
 # Outline wiki (replaces Docmost). Public: https://${OUTLINE_HOST} via Zoraxy (Traefik entrypoint web).
 # Sign-in only via OIDC (authentik, https://auth.pmsys.dev), Outline has no local accounts.
-# Database "outline" in the shared Postgres (stack "postgres", network "db"); Outline runs its
-# migrations on start. Redis is only cache/queue (no volume).
-# Attachments in /srv/data/outline/data (UID 1001, user "nodejs" of the image).
-# Before the first deploy, on the host:
-#   install -d -o 1001 -g 1001 -m 0700 /srv/data/outline /srv/data/outline/data
-#   docker exec -it postgres psql -U postgres \
-#     -c "CREATE ROLE outline LOGIN PASSWORD '<password>'" -c "CREATE DATABASE outline OWNER outline"
+# Runs on apps-node-2 (Traefik traefik-node-2). Own Postgres in the stack (no shared one on this node),
+# database and role "outline" created on its first start; Outline runs its migrations on start.
+# Nightly pg_dumpall by the backup role (homelab-komodo: host_vars/apps-node-2.yml).
+# Redis is only cache/queue (no volume).
+# Attachments in /srv/data/outline/data (UID 1001, user "nodejs" of the image), database files in
+# /srv/data/outline/postgres. Before the first deploy, on apps-node-2:
+#   sudo install -d -o 1001 -g 1001 -m 0700 /srv/data/outline /srv/data/outline/data
 # SECRET_KEY encrypts data in the database: never change it, a restore needs the same key.
 services:
   outline:
@@ -14,6 +14,8 @@ services:
     container_name: outline
     restart: unless-stopped
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
     environment:
@@ -24,7 +26,7 @@ services:
       UTILS_SECRET: ${OUTLINE_UTILS_SECRET}
       DEFAULT_LANGUAGE: de_DE
       DATABASE_URL: ${OUTLINE_DATABASE_URL}
-      # Shared Postgres on the internal network "db", no TLS
+      # postgres://outline:<password>@postgres:5432/outline (service below), no TLS
       PGSSLMODE: disable
       REDIS_URL: redis://redis:6379
       FILE_STORAGE: local
@@ -50,13 +52,40 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
-    networks: [default, proxy, db]
+    networks: [default, proxy]
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
       - traefik.http.routers.outline.rule=Host(`${OUTLINE_HOST}`)
       - traefik.http.routers.outline.entrypoints=web
       - traefik.http.services.outline.loadbalancer.server.port=3000
+
+  # The password lives only in OUTLINE_DATABASE_URL (one secret instead of two): the entrypoint takes it
+  # from there. Only used when the data directory is initialized (first start).
+  postgres:
+    image: postgres:17.12-bookworm
+    container_name: outline-postgres
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'pw="$${OUTLINE_DATABASE_URL#*://outline:}"; export POSTGRES_PASSWORD="$${pw%%@*}"; unset OUTLINE_DATABASE_URL; exec docker-entrypoint.sh postgres'
+    environment:
+      OUTLINE_DATABASE_URL: ${OUTLINE_DATABASE_URL}
+      POSTGRES_USER: outline
+      POSTGRES_DB: outline
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      TZ: Europe/Berlin
+    volumes:
+      - /srv/data/outline/postgres:/var/lib/postgresql/data
+    shm_size: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U outline -d outline"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    networks: [default]
 
   redis:
     image: redis:8.12.2
@@ -71,6 +100,4 @@ services:
 
 networks:
   proxy:
-    external: true
-  db:
     external: true

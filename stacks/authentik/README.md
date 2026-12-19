@@ -9,7 +9,7 @@ löst UniFi `auth.pmsys.dev` auf Zoraxy auf.
 |------------------|-------------|--------------------------|
 | `traefik-node-2` | apps-node-2 | Port 80/443 (nur LAN)    |
 | `authentik`      | apps-node-2 | `https://auth.pmsys.dev` |
-| `outline`        | apps-node-1 | `https://wiki.pmsys.dev` |
+| `outline`        | apps-node-2 | `https://wiki.pmsys.dev` |
 
 ## Sollzustand
 
@@ -46,7 +46,7 @@ openssl rand -hex 32                   # OUTLINE_OIDC_CLIENT_ID
 openssl rand -hex 32                   # OUTLINE_OIDC_CLIENT_SECRET
 openssl rand -hex 32                   # OUTLINE_SECRET_KEY (nie ändern)
 openssl rand -hex 32                   # OUTLINE_UTILS_SECRET
-openssl rand -hex 24                   # Passwort der Datenbank-Rolle outline
+openssl rand -hex 24                   # Passwort der Datenbank-Rolle outline (nur in OUTLINE_DATABASE_URL)
 ```
 
 `ansible-vault edit inventory/group_vars/all/vault.yml` (homelab-komodo):
@@ -96,18 +96,16 @@ dass `/srv/traefik` auf apps-node-2 existiert (Rolle `tls_internal`).
 
 ### 4. Outline
 
-1. Datenordner und Datenbank auf **apps-node-1**:
+1. Datenordner auf **apps-node-2** (die Postgres im Stack legt Datenbank und Rolle beim ersten Start selbst an, das
+   Passwort kommt aus `OUTLINE_DATABASE_URL`):
 
    ```bash
    sudo install -d -o 1001 -g 1001 -m 0700 /srv/data/outline /srv/data/outline/data
-   docker exec -it postgres psql -U postgres \
-     -c "CREATE ROLE outline LOGIN PASSWORD '<passwort>'" \
-     -c "CREATE DATABASE outline OWNER outline"
    ```
 
 2. `komodo/outline.toml` und `stacks/outline/` pushen, `task sync-repo`, Stack `outline` → Deploy (Log: „Running
    migrations…“).
-3. Zoraxy: Regel `wiki.pmsys.dev` → `http://10.0.1.230:80`, Wildcard-Zertifikat, Websocket an (Standard),
+3. Zoraxy: Regel `wiki.pmsys.dev` → `http://10.0.1.231:80`, Wildcard-Zertifikat, Websocket an (Standard),
    Zugriffsregel „Default“.
 4. **Zuerst als peter anmelden:** Wer sich zuerst anmeldet, legt den Workspace an und wird dessen Admin.
    Danach caro und josy.
@@ -125,8 +123,8 @@ Erst jetzt `stacks/gatus/config/config.yaml` pushen (Checks „authentik“ und 
 
 ## Betrieb
 
-- Backup: nächtlicher `pg_dumpall` von `authentik-postgres` nach `/srv/backup/postgres` auf apps-node-2, dazu
-  `/srv/data/authentik` per restic (Repo von apps-node-2). `AUTHENTIK_SECRET_KEY` gehört zum Backup.
+- Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
+  apps-node-2, dazu `/srv/data/authentik` und `/srv/data/outline` per restic (Repo von apps-node-2). `AUTHENTIK_SECRET_KEY` gehört zum Backup.
 - Anmeldungen und Fehlversuche: Events → Logs (Admin-Oberfläche), Benachrichtigungen per Mail über Events →
   Notification Rules.
 - Fällt authentik aus, geht keine Anmeldung in Outline mehr (Outline hat keine lokalen Konten).

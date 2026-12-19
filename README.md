@@ -79,7 +79,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `portal`     | `apps.lan`                            | intern, Übersicht aller Stacks aus der Komodo-API (Service-User `portal`, nur Read), Secrets `PORTAL_KOMODO_API_*`, siehe unten |
 | `trmnl`      | `trmnl.pmsys.dev`                     | öffentlich, SQLite, Secret `TRMNL_APP_KEY`, `APP_URL` gesetzt |
 | `docmost`    | `docs.apps.lan`                       | intern, Postgres (`db`), eigenes Redis, Secrets `DOCMOST_*`, wird durch `outline` ersetzt |
-| `outline`    | `wiki.pmsys.dev`                      | öffentlich, Wiki (ersetzt Docmost), Login nur über authentik, Postgres (`db`), eigenes Redis, Secrets `OUTLINE_*`, Datenbank und Datenordner vor dem ersten Deploy anlegen (UID 1001) |
+| `outline`    | `wiki.pmsys.dev`                      | öffentlich, auf **apps-node-2**, Wiki (ersetzt Docmost), Login nur über authentik, eigene Postgres und Redis, Secrets `OUTLINE_*`, Datenordner vor dem ersten Deploy anlegen (UID 1001) |
 | `authentik`  | `auth.pmsys.dev`                      | öffentlich, auf **apps-node-2**, IdP (OIDC, Passwort + MFA), eigene Postgres, Gruppe und Clients als Blueprint (`stacks/authentik/blueprints/`), Secrets `AUTHENTIK_*`, Einrichtung in `stacks/authentik/README.md` |
 | `pgadmin`    | `pgadmin.apps.lan`                    | intern, Netzwerk `db`, Login aus der migrierten Config-DB   |
 | `navidrome`  | `music.pmsys.dev`                     | öffentlich, Musik vom NAS (`/mnt/music`, nur lesend)        |
