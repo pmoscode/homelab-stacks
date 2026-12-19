@@ -15,7 +15,8 @@ löst UniFi `auth.pmsys.dev` auf Zoraxy auf.
 
 **Als Code** (`blueprints/homelab.yaml`, wendet der Worker beim Start an):
 
-- Gruppe `family`
+- Gruppe `family` (darf sich anmelden, normale Rechte)
+- Gruppe `homelab-admins` (Admin in den Apps, die Rollen aus dem Claim `groups` lesen)
 - OIDC-Client **Outline**: Callback `https://wiki.pmsys.dev/auth/oidc.callback`, Issuer
   `https://auth.pmsys.dev/application/o/outline/`, nur Gruppe `family`. Client-ID und Secret kommen aus den
   Komodo-Variablen `OUTLINE_OIDC_CLIENT_ID/SECRET`, dieselben nutzt der Stack `outline`.
@@ -25,11 +26,13 @@ löst UniFi `auth.pmsys.dev` auf Zoraxy auf.
 | Benutzer  | Gruppen                     | Hinweis                                        |
 |-----------|-----------------------------|------------------------------------------------|
 | `akadmin` | `authentik Admins`          | Notzugang, angelegt beim ersten Start          |
-| `peter`   | `family`, `authentik Admins`| eigentlicher Admin                             |
+| `peter`   | `family`, `homelab-admins`, `authentik Admins` | eigentlicher Admin                 |
 | `caro`    | `family`                    |                                                |
 | `josy`    | `family`                    |                                                |
 
-Rollen in den Apps vergibt die App selbst (Outline: Einstellungen → Mitglieder). Eine weitere App bekommt einen
+Rollen in den Apps vergibt die App selbst. Apps mit Gruppen-Zuordnung bekommen `homelab-admins` als Admin-Gruppe
+(Claim `groups`, Teil des Scopes `profile`), sonst den Admin in der App setzen (Outline: Einstellungen → Mitglieder,
+wer sich zuerst anmeldet, ist Admin). Eine weitere App bekommt einen
 eigenen Provider, eine Application und eine Bindung an `family` im Blueprint.
 
 ## Einrichtung

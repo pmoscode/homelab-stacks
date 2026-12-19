@@ -15,6 +15,15 @@ entries:
     identifiers:
       name: family
 
+  # Admins in the apps that read roles from the "groups" claim (peter). Only sign-in rights come
+  # from "family": admins are members of both groups. Apps without group mapping (Outline): set
+  # the admin in the app itself.
+  - model: authentik_core.group
+    id: group-homelab-admins
+    state: present
+    identifiers:
+      name: homelab-admins
+
   # Outline (https://wiki.pmsys.dev), issuer https://auth.pmsys.dev/application/o/outline/
   - model: authentik_providers_oauth2.oauth2provider
     id: provider-outline
