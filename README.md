@@ -75,7 +75,6 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `zoraxy`     | `*.pmsys.dev` (öffentlich)            | auf dem UGreen-NAS (`nas-ugreen`), WAN 80/443, Wildcard per DNS-01 |
 | `gatus`      | `http://<nas>:8080` (LAN)             | auf `nas-ugreen`, HTTP- und Zertifikatsprüfung aller Apps, Alarm an ntfy, `deploy = true` |
 | `excalidraw` | `draw.pmsys.dev`, `ws-draw.pmsys.dev` | öffentlich, Collab-Server braucht eigene Route, Share-Links und Collab-Räume in `/srv/data/excalidraw/storage` (UID 65532) |
-| `homarr`     | `home.apps.lan`                       | intern, SQLite, Secret `HOMARR_SECRET_ENCRYPTION_KEY`       |
 | `portal`     | `apps.lan`                            | intern, Übersicht aller Stacks aus der Komodo-API (Service-User `portal`, nur Read), Secrets `PORTAL_KOMODO_API_*`, siehe unten |
 | `trmnl`      | `trmnl.pmsys.dev`                     | öffentlich, SQLite, Secret `TRMNL_APP_KEY`, `APP_URL` gesetzt |
 | `docmost`    | `docs.apps.lan`                       | intern, Postgres (`db`), eigenes Redis, Secrets `DOCMOST_*` |

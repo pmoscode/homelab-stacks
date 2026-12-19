@@ -74,10 +74,6 @@ endpoints:
     conditions: *public-conditions
 
   # Internal, Traefik :443 on apps-node-1, own CA
-  - name: Homarr
-    <<: *internal
-    url: https://home.apps.lan/api/health/ready
-    conditions: *internal-conditions
   - name: Docmost
     <<: *internal
     url: https://docs.apps.lan/api/health
