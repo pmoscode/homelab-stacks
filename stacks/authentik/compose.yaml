@@ -1,0 +1,102 @@
+# authentik: identity provider (OIDC, password + MFA) for the homelab apps, on apps-node-2.
+# Public: https://${AUTHENTIK_HOST} via Zoraxy -> Traefik (stack traefik-node-2) -> server. Public so that
+# sign-in works from outside and the apps reach the token endpoint with a public certificate
+# (UniFi split DNS sends auth.pmsys.dev to Zoraxy in the LAN).
+# Based on the official compose file of the release. Own Postgres in the stack (the shared one on
+# apps-node-1 sits on an internal network there). No Redis (not needed since 2025.10).
+# The worker has no Docker socket: the embedded outpost covers proxy/forward auth.
+#
+# Data in /srv/data/authentik (UID 1000, Postgres manages its own directory). Nightly pg_dumpall of
+# authentik-postgres by the backup role (homelab-komodo, host_vars/apps-node-2.yml).
+# AUTHENTIK_SECRET_KEY signs sessions and tokens and encrypts data: never change it.
+# Before the first deploy, on apps-node-2:
+#   sudo install -d -o 1000 -g 1000 -m 0700 /srv/data/authentik \
+#     /srv/data/authentik/data /srv/data/authentik/certs /srv/data/authentik/templates
+# The bootstrap variables create the admin "akadmin" on the first start only (later changes are ignored).
+# Blueprints in ./blueprints (group "family", OIDC client for Outline) are applied by the worker.
+x-authentik-env: &authentik-env
+  TZ: Europe/Berlin
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+  AUTHENTIK_POSTGRESQL__HOST: postgresql
+  AUTHENTIK_POSTGRESQL__NAME: authentik
+  AUTHENTIK_POSTGRESQL__USER: authentik
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_PG_PASSWORD}
+  AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD}
+  AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL}
+  AUTHENTIK_DISABLE_UPDATE_CHECK: "true"
+  AUTHENTIK_DISABLE_STARTUP_ANALYTICS: "true"
+  AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+  # Mail (password recovery, notifications): own mail server, implicit TLS on 465
+  AUTHENTIK_EMAIL__HOST: ${AUTHENTIK_SMTP_HOST}
+  AUTHENTIK_EMAIL__PORT: "465"
+  AUTHENTIK_EMAIL__USE_SSL: "true"
+  AUTHENTIK_EMAIL__USE_TLS: "false"
+  AUTHENTIK_EMAIL__USERNAME: ${AUTHENTIK_SMTP_USER}
+  AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_SMTP_PASSWORD}
+  AUTHENTIK_EMAIL__FROM: ${AUTHENTIK_SMTP_FROM}
+  # Read by the blueprints (!Env), same values as in stack outline
+  OUTLINE_OIDC_CLIENT_ID: ${OUTLINE_OIDC_CLIENT_ID}
+  OUTLINE_OIDC_CLIENT_SECRET: ${OUTLINE_OIDC_CLIENT_SECRET}
+
+services:
+  postgresql:
+    image: postgres:17.12-bookworm
+    container_name: authentik-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${AUTHENTIK_PG_PASSWORD}
+      TZ: Europe/Berlin
+    volumes:
+      - /srv/data/authentik/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d authentik -U authentik"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    networks: [default]
+
+  server:
+    image: ghcr.io/goauthentik/server:2026.11.1
+    container_name: authentik-server
+    restart: unless-stopped
+    command: server
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment: *authentik-env
+    shm_size: 512mb
+    volumes:
+      - /srv/data/authentik/data:/data
+      - /srv/data/authentik/templates:/templates
+    # Image healthcheck: ak healthcheck (/-/health/live/)
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.authentik.rule=Host(`${AUTHENTIK_HOST}`)
+      - traefik.http.routers.authentik.entrypoints=web
+      - traefik.http.services.authentik.loadbalancer.server.port=9000
+
+  worker:
+    image: ghcr.io/goauthentik/server:2026.11.1
+    container_name: authentik-worker
+    restart: unless-stopped
+    command: worker
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment: *authentik-env
+    shm_size: 512mb
+    volumes:
+      - /srv/data/authentik/data:/data
+      - /srv/data/authentik/certs:/certs
+      - /srv/data/authentik/templates:/templates
+      - ./blueprints:/blueprints/custom:ro
+    networks: [default]
+
+networks:
+  proxy:
+    external: true

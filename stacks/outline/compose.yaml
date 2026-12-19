@@ -1,0 +1,76 @@
+# Outline wiki (replaces Docmost). Public: https://${OUTLINE_HOST} via Zoraxy (Traefik entrypoint web).
+# Sign-in only via OIDC (authentik, https://auth.pmsys.dev), Outline has no local accounts.
+# Database "outline" in the shared Postgres (stack "postgres", network "db"); Outline runs its
+# migrations on start. Redis is only cache/queue (no volume).
+# Attachments in /srv/data/outline/data (UID 1001, user "nodejs" of the image).
+# Before the first deploy, on the host:
+#   install -d -o 1001 -g 1001 -m 0700 /srv/data/outline /srv/data/outline/data
+#   docker exec -it postgres psql -U postgres \
+#     -c "CREATE ROLE outline LOGIN PASSWORD '<password>'" -c "CREATE DATABASE outline OWNER outline"
+# SECRET_KEY encrypts data in the database: never change it, a restore needs the same key.
+services:
+  outline:
+    image: outlinewiki/outline:1.13.0
+    container_name: outline
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      URL: https://${OUTLINE_HOST}
+      PORT: "3000"
+      SECRET_KEY: ${OUTLINE_SECRET_KEY}
+      UTILS_SECRET: ${OUTLINE_UTILS_SECRET}
+      DEFAULT_LANGUAGE: de_DE
+      DATABASE_URL: ${OUTLINE_DATABASE_URL}
+      # Shared Postgres on the internal network "db", no TLS
+      PGSSLMODE: disable
+      REDIS_URL: redis://redis:6379
+      FILE_STORAGE: local
+      FILE_STORAGE_LOCAL_ROOT_DIR: /var/lib/outline/data
+      FILE_STORAGE_UPLOAD_MAX_SIZE: "104857600"
+      # TLS ends at Zoraxy, which also redirects HTTP to HTTPS; Traefik passes its X-Forwarded-* on
+      FORCE_HTTPS: "false"
+      WEB_CONCURRENCY: "1"
+      # OIDC (authentik): endpoints from the discovery document of the issuer (per application)
+      OIDC_ISSUER_URL: ${OUTLINE_OIDC_ISSUER}
+      OIDC_CLIENT_ID: ${OUTLINE_OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OUTLINE_OIDC_CLIENT_SECRET}
+      OIDC_DISPLAY_NAME: authentik
+      OIDC_USERNAME_CLAIM: preferred_username
+      OIDC_SCOPES: openid profile email
+      ENABLE_UPDATES: "false"
+      LOG_LEVEL: info
+    volumes:
+      - /srv/data/outline/data:/var/lib/outline/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/_health | grep -q OK || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    networks: [default, proxy, db]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.outline.rule=Host(`${OUTLINE_HOST}`)
+      - traefik.http.routers.outline.entrypoints=web
+      - traefik.http.services.outline.loadbalancer.server.port=3000
+
+  redis:
+    image: redis:8.12.2
+    container_name: outline-redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [default]
+
+networks:
+  proxy:
+    external: true
+  db:
+    external: true

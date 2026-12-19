@@ -72,6 +72,15 @@ endpoints:
     <<: *public
     url: https://emby.pmsys.dev/emby/System/Info/Public
     conditions: *public-conditions
+  - name: Outline
+    <<: *public
+    url: https://wiki.pmsys.dev/_health
+    conditions: *public-conditions
+  # authentik on apps-node-2 (Traefik traefik-node-2)
+  - name: authentik
+    <<: *public
+    url: https://auth.pmsys.dev/-/health/live/
+    conditions: *public-conditions
 
   # Internal, Traefik :443 on apps-node-1, own CA
   - name: Docmost

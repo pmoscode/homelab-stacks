@@ -1,0 +1,31 @@
+# App stack on apps-node-2: no "deploy = true". New app without migration: deploy it once by hand in
+# Komodo (Stack -> Deploy) after (step by step: stacks/authentik/README.md):
+#   - stack traefik-node-2 is running (network "proxy" on apps-node-2)
+#   - homelab-komodo vault (vault_komodo_variables): AUTHENTIK_SECRET_KEY, AUTHENTIK_PG_PASSWORD,
+#     AUTHENTIK_BOOTSTRAP_PASSWORD, AUTHENTIK_BOOTSTRAP_EMAIL, AUTHENTIK_SMTP_USER, AUTHENTIK_SMTP_PASSWORD,
+#     OUTLINE_OIDC_CLIENT_ID, OUTLINE_OIDC_CLIENT_SECRET, task site
+#   - data directory on apps-node-2 (see stacks/authentik/compose.yaml)
+#   - Zoraxy: rule auth.pmsys.dev -> http://10.0.1.231:80 (stacks/zoraxy/README.md)
+[[stack]]
+name = "authentik"
+description = "Login (OIDC, password + MFA) for the apps"
+
+[stack.config]
+server = "apps-node-2"
+repo = "pmoscode/homelab-stacks"
+branch = "main"
+run_directory = "stacks/authentik"
+webhook_enabled = false
+environment = """
+AUTHENTIK_HOST=auth.pmsys.dev
+AUTHENTIK_SECRET_KEY=[[AUTHENTIK_SECRET_KEY]]
+AUTHENTIK_PG_PASSWORD=[[AUTHENTIK_PG_PASSWORD]]
+AUTHENTIK_BOOTSTRAP_PASSWORD=[[AUTHENTIK_BOOTSTRAP_PASSWORD]]
+AUTHENTIK_BOOTSTRAP_EMAIL=[[AUTHENTIK_BOOTSTRAP_EMAIL]]
+AUTHENTIK_SMTP_HOST=mail.pmsys.de
+AUTHENTIK_SMTP_USER=[[AUTHENTIK_SMTP_USER]]
+AUTHENTIK_SMTP_PASSWORD=[[AUTHENTIK_SMTP_PASSWORD]]
+AUTHENTIK_SMTP_FROM=info@pmoscode.de
+OUTLINE_OIDC_CLIENT_ID=[[OUTLINE_OIDC_CLIENT_ID]]
+OUTLINE_OIDC_CLIENT_SECRET=[[OUTLINE_OIDC_CLIENT_SECRET]]
+"""

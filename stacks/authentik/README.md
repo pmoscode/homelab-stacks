@@ -1,0 +1,148 @@
+# authentik (und Outline)
+
+Identity Provider für die Apps: Anmeldung mit Passwort, optional mit zweitem Faktor (TOTP, Passkey). Läuft auf
+**apps-node-2**, öffentlich unter `https://auth.pmsys.dev` (Zoraxy → Traefik `traefik-node-2` → authentik), damit
+der Login auch unterwegs geht und die Apps den Token-Endpunkt mit einem öffentlichen Zertifikat erreichen. Im LAN
+löst UniFi `auth.pmsys.dev` auf Zoraxy auf.
+
+| Stack            | Server      | Adresse                  |
+|------------------|-------------|--------------------------|
+| `traefik-node-2` | apps-node-2 | Port 80/443 (nur LAN)    |
+| `authentik`      | apps-node-2 | `https://auth.pmsys.dev` |
+| `outline`        | apps-node-1 | `https://wiki.pmsys.dev` |
+
+## Sollzustand
+
+**Als Code** (`blueprints/homelab.yaml`, wendet der Worker beim Start an):
+
+- Gruppe `family`
+- OIDC-Client **Outline**: Callback `https://wiki.pmsys.dev/auth/oidc.callback`, Issuer
+  `https://auth.pmsys.dev/application/o/outline/`, nur Gruppe `family`. Client-ID und Secret kommen aus den
+  Komodo-Variablen `OUTLINE_OIDC_CLIENT_ID/SECRET`, dieselben nutzt der Stack `outline`.
+
+**In der Oberfläche** (Benutzer und Passwörter gehören nicht ins Repo):
+
+| Benutzer  | Gruppen                     | Hinweis                                        |
+|-----------|-----------------------------|------------------------------------------------|
+| `akadmin` | `authentik Admins`          | Notzugang, angelegt beim ersten Start          |
+| `peter`   | `family`, `authentik Admins`| eigentlicher Admin                             |
+| `caro`    | `family`                    |                                                |
+| `josy`    | `family`                    |                                                |
+
+Rollen in den Apps vergibt die App selbst (Outline: Einstellungen → Mitglieder). Eine weitere App bekommt einen
+eigenen Provider, eine Application und eine Bindung an `family` im Blueprint.
+
+## Einrichtung
+
+`homelab-komodo` = Repo mit Ansible (Vault, `task site`), `homelab-stacks` = dieses Repo.
+
+### 1. Secrets
+
+```bash
+openssl rand -base64 60 | tr -d '\n'   # AUTHENTIK_SECRET_KEY (nie ändern)
+openssl rand -hex 24                   # AUTHENTIK_PG_PASSWORD
+openssl rand -base64 24                # AUTHENTIK_BOOTSTRAP_PASSWORD (akadmin, in den Passwortmanager)
+openssl rand -hex 32                   # OUTLINE_OIDC_CLIENT_ID
+openssl rand -hex 32                   # OUTLINE_OIDC_CLIENT_SECRET
+openssl rand -hex 32                   # OUTLINE_SECRET_KEY (nie ändern)
+openssl rand -hex 32                   # OUTLINE_UTILS_SECRET
+openssl rand -hex 24                   # Passwort der Datenbank-Rolle outline
+```
+
+`ansible-vault edit inventory/group_vars/all/vault.yml` (homelab-komodo):
+
+```yaml
+vault_komodo_variables:
+  AUTHENTIK_SECRET_KEY: <wert>
+  AUTHENTIK_PG_PASSWORD: <wert>
+  AUTHENTIK_BOOTSTRAP_PASSWORD: <wert>
+  AUTHENTIK_BOOTSTRAP_EMAIL: <mail des akadmin>
+  AUTHENTIK_SMTP_USER: <konto auf mail.pmsys.de>
+  AUTHENTIK_SMTP_PASSWORD: <passwort>
+  OUTLINE_OIDC_CLIENT_ID: <wert>
+  OUTLINE_OIDC_CLIENT_SECRET: <wert>
+  OUTLINE_SECRET_KEY: <wert>
+  OUTLINE_UTILS_SECRET: <wert>
+  OUTLINE_DATABASE_URL: postgres://outline:<passwort>@postgres:5432/outline
+```
+
+Danach `task site` (legt die Komodo-Variablen an und richtet das Backup von authentik-postgres auf apps-node-2 ein).
+
+### 2. Traefik auf apps-node-2
+
+`komodo/traefik-node-2.toml` pushen, `task sync-repo`. Die Sync deployt den Stack selbst (`deploy = true`). Prüfen,
+dass `/srv/traefik` auf apps-node-2 existiert (Rolle `tls_internal`).
+
+### 3. authentik
+
+1. Datenordner auf apps-node-2:
+
+   ```bash
+   sudo install -d -o 1000 -g 1000 -m 0700 /srv/data/authentik \
+     /srv/data/authentik/data /srv/data/authentik/certs /srv/data/authentik/templates
+   ```
+
+2. `komodo/authentik.toml` und `stacks/authentik/` pushen, `task sync-repo`, Stack `authentik` → Deploy. Der erste
+   Start dauert ein paar Minuten (Migrationen). Im Log des Workers: Blueprint „Homelab“ angewendet.
+3. Zoraxy: Regel `auth.pmsys.dev` → `http://10.0.1.231:80`, Wildcard-Zertifikat, Zugriffsregel „Default“.
+   Der Admin entsteht aus den Bootstrap-Variablen, eine offene Ersteinrichtung gibt es nicht.
+4. `https://auth.pmsys.dev/if/admin/` als `akadmin` anmelden.
+5. Benutzer `peter`, `caro`, `josy` anlegen (Directory → Users), Gruppen wie oben, je Benutzer „Set password“
+   (Startpasswort weitergeben, Änderung unter `https://auth.pmsys.dev/if/user/`).
+6. Zweiter Faktor, optional: Flows → `default-authentication-flow` → Stage `default-authentication-mfa-validation`,
+   „Not configured action“ auf „Force the user to configure an authenticator“ (dann richtet jeder beim nächsten
+   Login TOTP oder einen Passkey ein).
+7. Mail testen: `docker exec authentik-worker ak test_email <adresse>`.
+
+### 4. Outline
+
+1. Datenordner und Datenbank auf **apps-node-1**:
+
+   ```bash
+   sudo install -d -o 1001 -g 1001 -m 0700 /srv/data/outline /srv/data/outline/data
+   docker exec -it postgres psql -U postgres \
+     -c "CREATE ROLE outline LOGIN PASSWORD '<passwort>'" \
+     -c "CREATE DATABASE outline OWNER outline"
+   ```
+
+2. `komodo/outline.toml` und `stacks/outline/` pushen, `task sync-repo`, Stack `outline` → Deploy (Log: „Running
+   migrations…“).
+3. Zoraxy: Regel `wiki.pmsys.dev` → `http://10.0.1.230:80`, Wildcard-Zertifikat, Websocket an (Standard),
+   Zugriffsregel „Default“.
+4. **Zuerst als peter anmelden:** Wer sich zuerst anmeldet, legt den Workspace an und wird dessen Admin.
+   Danach caro und josy.
+5. Prüfen: `http://wiki.pmsys.dev` leitet auf HTTPS um (Outline läuft mit `FORCE_HTTPS=false`, die Umleitung macht
+   Zoraxy; sonst dort einschalten). Anhang hochladen, Seite in zwei Browsern gleichzeitig bearbeiten, von außen
+   (Mobilnetz) anmelden.
+6. API für die Automatisierung: Einstellungen → API & Apps → API-Key (`ol_api_…`). `POST
+   https://wiki.pmsys.dev/api/documents.create` mit `Authorization: Bearer <key>` und `{title, text (Markdown),
+   collectionId, publish: true}`, Änderungen per `documents.update` mit `editMode` `replace`/`append`/`prepend`/`patch`.
+
+### 5. Gatus
+
+Erst jetzt `stacks/gatus/config/config.yaml` pushen (Checks „authentik“ und „Outline“, beide öffentlich), dann
+`task stacks-deploy STACKS=gatus`.
+
+## Betrieb
+
+- Backup: nächtlicher `pg_dumpall` von `authentik-postgres` nach `/srv/backup/postgres` auf apps-node-2, dazu
+  `/srv/data/authentik` per restic (Repo von apps-node-2). `AUTHENTIK_SECRET_KEY` gehört zum Backup.
+- Anmeldungen und Fehlversuche: Events → Logs (Admin-Oberfläche), Benachrichtigungen per Mail über Events →
+  Notification Rules.
+- Fällt authentik aus, geht keine Anmeldung in Outline mehr (Outline hat keine lokalen Konten).
+- Updates über Renovate. Vor einem Update die Release Notes lesen, nur Versionen nacheinander (kein Sprung über
+  mehrere Releases), vorher Dump.
+
+## Später
+
+- Inhalte von Docmost nach Outline übernehmen (Export als Markdown, Import in Outline), danach Stack `docmost`, die
+  Datenbank `docmost` und den Gatus-Check „Docmost“ entfernen.
+- Weitere Apps an authentik: Paperless, Audiobookshelf (AudioBooth kann kein OIDC, lokaler Login bleibt), pgAdmin,
+  Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome) über den eingebetteten
+  Outpost als Forward-Auth. Komodo bleibt außen vor.
+
+## Offene Punkte
+
+- Ob Outline mit `OIDC_ISSUER_URL` allein auskommt (Discovery). Falls nicht: `OIDC_AUTH_URI`, `OIDC_TOKEN_URI`,
+  `OIDC_USERINFO_URI` aus `https://auth.pmsys.dev/application/o/outline/.well-known/openid-configuration`.
+- Blueprint ist nicht gegen eine laufende Instanz getestet: Status unter Customization → Blueprints prüfen.

@@ -1,0 +1,19 @@
+# Infrastructure: deployed by the Resource Sync itself (deploy = true).
+# Second Traefik, same compose as on apps-node-1 (stacks/traefik), for the apps on apps-node-2.
+# Certificate and dynamic config in /srv/traefik on apps-node-2 (homelab-komodo, role tls_internal);
+# ports 80/443 are open for the LAN there (group_vars/docker_hosts.yml).
+[[stack]]
+name = "traefik-node-2"
+description = "Ingress on apps-node-2 behind Zoraxy"
+deploy = true
+
+[stack.config]
+server = "apps-node-2"
+repo = "pmoscode/homelab-stacks"
+branch = "main"
+run_directory = "stacks/traefik"
+webhook_enabled = false
+environment = """
+ZORAXY_IP=10.0.1.15
+PORTAL_URL=none
+"""

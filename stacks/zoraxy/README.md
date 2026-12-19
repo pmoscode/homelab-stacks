@@ -13,6 +13,8 @@ NAS. Diese Datei hält den Sollzustand fest. Grundlage: Backup des alten Zoraxy 
 | `music.pmsys.dev`                      | `http://10.0.1.230:80`  | Navidrome                                  |
 | `trmnl.pmsys.dev`                      | `http://10.0.1.230:80`  | „Disable Chunked Transfer Encoding“ an     |
 | `vault.pmsys.dev`                      | `http://10.0.1.230:80`  | Vaultwarden, Websocket an (Standard)       |
+| `wiki.pmsys.dev`                       | `http://10.0.1.230:80`  | Outline, Websocket an (Standard, für die gemeinsame Bearbeitung) |
+| `auth.pmsys.dev`                       | `http://10.0.1.231:80`  | authentik (Traefik auf apps-node-2)        |
 | `emby.pmsys.dev`                       | `http://nas.pm.lan:8096` | Emby auf dem OMV-NAS (10.0.1.13)          |
 
 Entfallen: `nextcloud.pmsys.dev` (ersetzt durch OpenCloud, nur LAN), alles unter `pmsys.zone`.
