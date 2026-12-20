@@ -1,0 +1,7 @@
+# Merged into OpenCloud's built-in CSP (services/proxy/pkg/config/csp.yaml): the web app loads
+# discovery, tokens and userinfo from authentik.
+directives:
+  connect-src:
+    - 'https://auth.pmsys.dev/'
+  frame-src:
+    - 'https://auth.pmsys.dev/'

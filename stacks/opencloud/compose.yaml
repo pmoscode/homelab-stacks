@@ -1,5 +1,5 @@
 # OpenCloud (replaces Nextcloud). LAN-only: https://${OC_HOST} (websecure, own CA).
-# Built-in IdP (IDM), files only. TLS ends at Traefik (PROXY_TLS=false).
+# Login via authentik (OIDC, built-in IdP off), users stay in the built-in IDM, files only. TLS ends at Traefik (PROXY_TLS=false).
 #   /srv/data/opencloud/config -> /etc/opencloud      (opencloud.yaml with generated secrets, local)
 #   /srv/data/opencloud/data   -> /var/lib/opencloud  (IDM, NATS, search index, local)
 #   /mnt/opencloud/users       -> /var/lib/opencloud-users  (PosixFS on the NAS, NFS 4.2, user xattrs)
@@ -29,9 +29,26 @@ services:
       STORAGE_USERS_POSIX_ROOT: /var/lib/opencloud-users
       STORAGE_USERS_ID_CACHE_STORE: nats-js-kv
       OC_ADD_RUN_SERVICES: auth-app
+      # Login via authentik. Four public clients with the default IDs (web, OpenCloudDesktop,
+      # OpenCloudAndroid, OpenCloudIOS) and the global issuer (see homelab.yaml in stack authentik).
+      # Users are matched by username (preferred_username -> IDM), no new accounts, roles stay as
+      # set in OpenCloud. App tokens (rclone) keep working.
+      OC_EXCLUDE_RUN_SERVICES: idp
+      OC_OIDC_ISSUER: ${OC_OIDC_ISSUER}
+      PROXY_OIDC_REWRITE_WELLKNOWN: "true"
+      PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD: jwt
+      PROXY_OIDC_AUDIENCES: web,OpenCloudDesktop,OpenCloudAndroid,OpenCloudIOS
+      PROXY_USER_OIDC_CLAIM: preferred_username
+      PROXY_USER_CS3_CLAIM: username
+      PROXY_AUTOPROVISION_ACCOUNTS: "false"
+      WEBFINGER_WEB_OIDC_CLIENT_SCOPES: openid profile email offline_access
+      # Merged with the built-in CSP: the web app talks to authentik
+      PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud-custom/csp.yaml
       PROXY_ENABLE_APP_AUTH: "true"
     volumes:
       - /srv/data/opencloud/config:/etc/opencloud
+      # Directory mount (a file mount keeps the old file after git pull)
+      - ./config:/etc/opencloud-custom:ro
       - /srv/data/opencloud/data:/var/lib/opencloud
       - /mnt/opencloud/users:/var/lib/opencloud-users
     networks: [proxy]

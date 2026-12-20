@@ -82,6 +82,14 @@ services:
       - traefik.http.routers.authentik.rule=Host(`${AUTHENTIK_HOST}`)
       - traefik.http.routers.authentik.entrypoints=web
       - traefik.http.services.authentik.loadbalancer.server.port=9000
+      # OpenCloud: its four providers use the global issuer https://${AUTHENTIK_HOST}/, OpenCloud
+      # loads the discovery from there. authentik only serves it per application, so this one path
+      # is rewritten to the discovery of the application "opencloud" (same content, same issuer).
+      - traefik.http.routers.authentik-wellknown.rule=Host(`${AUTHENTIK_HOST}`) && Path(`/.well-known/openid-configuration`)
+      - traefik.http.routers.authentik-wellknown.entrypoints=web
+      - traefik.http.routers.authentik-wellknown.service=authentik
+      - traefik.http.routers.authentik-wellknown.middlewares=authentik-wellknown-opencloud
+      - traefik.http.middlewares.authentik-wellknown-opencloud.replacepath.path=/application/o/opencloud/.well-known/openid-configuration
 
   worker:
     image: ghcr.io/goauthentik/server:2026.11.1
