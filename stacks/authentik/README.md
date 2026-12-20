@@ -136,6 +136,24 @@ Anbieter `authentik`, Callback `https://paperless.apps.lan/accounts/oidc/authent
    „Anmelden mit authentik“ im Browser und in Swift Paperless (Server-URL, dann authentik wählen).
 3. Lokaler Login, API-Token und Basic Auth bleiben (Notzugang, Browsererweiterungen, Scanner).
 
+### 7. Audiobookshelf (apps-node-1)
+
+Client `audiobookshelf` im Blueprint (confidential, Secret erzeugt authentik), dazu der Claim `abs_roles`:
+`homelab-admins` → `admin`, `family` → `user`. Die OIDC-Einstellungen liegen in Audiobookshelf selbst
+(Einstellungen → Authentifizierung), nicht im Stack:
+
+| Feld | Wert |
+|---|---|
+| Issuer URL | `https://auth.pmsys.dev/application/o/audiobookshelf/` (dann „Auto-populate“) |
+| Client ID / Secret | `audiobookshelf` / aus authentik (Applications → Providers → Audiobookshelf) |
+| Signing Algorithm | `RS256` |
+| Allowed Mobile Redirect URIs | `audiobookshelf://oauth` |
+| Match existing users by | `username` (E-Mail geht nicht: authentik meldet `email_verified: false`) |
+| Auto Register | aus |
+| Group Claim | `abs_roles` |
+
+Lokaler Login bleibt an (AudioBooth kann kein OIDC). Der Benutzer `root` lässt sich per OIDC nicht herabstufen.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
@@ -148,7 +166,7 @@ Anbieter `authentik`, Callback `https://paperless.apps.lan/accounts/oidc/authent
 
 ## Später
 
-- Weitere Apps an authentik: Audiobookshelf (AudioBooth kann kein OIDC, lokaler Login bleibt), pgAdmin,
+- Weitere Apps an authentik: pgAdmin,
   Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome) über den eingebetteten
   Outpost als Forward-Auth. Komodo bleibt außen vor.
 
