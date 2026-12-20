@@ -42,6 +42,8 @@ services:
       PROXY_USER_CS3_CLAIM: username
       PROXY_AUTOPROVISION_ACCOUNTS: "false"
       WEBFINGER_WEB_OIDC_CLIENT_SCOPES: openid profile email offline_access
+      # Scope of the web app itself (config.json), without offline_access no refresh token
+      WEB_OIDC_SCOPE: openid profile email offline_access
       # Merged with the built-in CSP: the web app talks to authentik
       PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud-custom/csp.yaml
       PROXY_ENABLE_APP_AUTH: "true"
