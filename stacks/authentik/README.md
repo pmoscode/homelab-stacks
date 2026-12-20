@@ -136,8 +136,6 @@ Erst jetzt `stacks/gatus/config/config.yaml` pushen (Checks „authentik“ und 
 
 ## Später
 
-- Inhalte von Docmost nach Outline übernehmen (Export als Markdown, Import in Outline), danach Stack `docmost`, die
-  Datenbank `docmost` und den Gatus-Check „Docmost“ entfernen.
 - Weitere Apps an authentik: Paperless, Audiobookshelf (AudioBooth kann kein OIDC, lokaler Login bleibt), pgAdmin,
   Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome) über den eingebetteten
   Outpost als Forward-Auth. Komodo bleibt außen vor.

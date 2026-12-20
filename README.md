@@ -78,8 +78,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `excalidraw` | `draw.pmsys.dev`, `ws-draw.pmsys.dev` | öffentlich, Collab-Server braucht eigene Route, Share-Links und Collab-Räume in `/srv/data/excalidraw/storage` (UID 65532) |
 | `portal`     | `apps.lan`                            | intern, Übersicht aller Stacks aus der Komodo-API (Service-User `portal`, nur Read), Secrets `PORTAL_KOMODO_API_*`, siehe unten |
 | `trmnl`      | `trmnl.pmsys.dev`                     | öffentlich, SQLite, Secret `TRMNL_APP_KEY`, `APP_URL` gesetzt |
-| `docmost`    | `docs.apps.lan`                       | intern, Postgres (`db`), eigenes Redis, Secrets `DOCMOST_*`, wird durch `outline` ersetzt |
-| `outline`    | `wiki.pmsys.dev`                      | öffentlich, auf **apps-node-2**, Wiki (ersetzt Docmost), Login nur über authentik, eigene Postgres und Redis, Secrets `OUTLINE_*`, Datenordner vor dem ersten Deploy anlegen (UID 1001) |
+| `outline`    | `wiki.pmsys.dev`                      | öffentlich, auf **apps-node-2**, Wiki (ersetzte Docmost am 2026-12-20), Login nur über authentik, eigene Postgres und Redis, Secrets `OUTLINE_*`, Datenordner vor dem ersten Deploy anlegen (UID 1001) |
 | `authentik`  | `auth.pmsys.dev`                      | öffentlich, auf **apps-node-2**, IdP (OIDC, Passwort + MFA), eigene Postgres, Gruppe und Clients als Blueprint (`stacks/authentik/blueprints/`), Secrets `AUTHENTIK_*`, Einrichtung in `stacks/authentik/README.md` |
 | `pgadmin`    | `pgadmin.apps.lan`                    | intern, Netzwerk `db`, Login aus der migrierten Config-DB   |
 | `navidrome`  | `music.pmsys.dev`                     | öffentlich, Musik vom NAS (`/mnt/music`, nur lesend)        |

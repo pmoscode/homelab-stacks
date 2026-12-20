@@ -83,10 +83,6 @@ endpoints:
     conditions: *public-conditions
 
   # Internal, Traefik :443 on apps-node-1, own CA
-  - name: Docmost
-    <<: *internal
-    url: https://docs.apps.lan/api/health
-    conditions: *internal-conditions
   - name: Paperless
     <<: *internal
     url: https://paperless.apps.lan/accounts/login/
