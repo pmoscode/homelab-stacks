@@ -175,6 +175,23 @@ Weicht die E-Mail des Vaultwarden-Kontos von der in authentik ab: am Benutzer da
 2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=vaultwarden`.
 3. Bitwarden-Apps: „Single Sign-On verwenden“, Org-Kennung beliebig, danach Master-Passwort.
 
+### 10. OpenCloud (apps-node-1)
+
+Vier public clients mit den festen IDs der OpenCloud-Apps: `web`, `OpenCloudDesktop`, `OpenCloudAndroid`,
+`OpenCloudIOS` (Redirects wie in OpenClouds Keycloak-Beispiel). OpenCloud prüft jedes Token gegen **einen**
+Issuer, deshalb `issuer_mode: global` (`https://auth.pmsys.dev/`). authentik liefert dafür keine Discovery:
+Traefik schreibt `https://auth.pmsys.dev/.well-known/openid-configuration` auf die Discovery der Anwendung
+`opencloud` um (Labels in `compose.yaml`). Die Schule (FS-Stundenerfassung) nutzt stattdessen einen Provider
+`OpenCloudDesktop` ohne Umleitung, dort gehen iOS/Android nicht.
+
+- OpenCloud: eingebauter IdP aus (`OC_EXCLUDE_RUN_SERVICES=idp`), Benutzer bleiben im IDM, Zuordnung
+  `preferred_username` → `username`, keine neuen Konten, Rollen wie in OpenCloud gesetzt. CSP-Ergänzung in
+  `stacks/opencloud/config/csp.yaml`. App-Tokens (rclone) gehen weiter.
+- Zugriff: `family` und Gruppe `opencloud` (nur OpenCloud: `admin`, `coaching`, `kita`, angelegt 2026-12-20 ohne
+  Passwort, Passwort in der Oberfläche setzen).
+- Apps (Desktop, iOS, Android) einmal neu anmelden.
+- Zurück zum eingebauten Login: die OIDC-Variablen in `stacks/opencloud/compose.yaml` entfernen, neu deployen.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
@@ -187,7 +204,7 @@ Weicht die E-Mail des Vaultwarden-Kontos von der in authentik ab: am Benutzer da
 
 ## Später
 
-- Weitere Apps an authentik: trmnl, OpenCloud (Gatus bleibt ohne Login: OIDC würde die Status-API für trmnl sperren). Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
+- Weitere Apps an authentik: trmnl (Gatus bleibt ohne Login: OIDC würde die Status-API für trmnl sperren). Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
   über den eingebetteten Outpost als Forward-Auth. Komodo bleibt außen vor.
 
 ## Offene Punkte
