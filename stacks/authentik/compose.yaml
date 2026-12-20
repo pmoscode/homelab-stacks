@@ -39,6 +39,7 @@ x-authentik-env: &authentik-env
   # Read by the blueprints (!Env), same values as in stack outline
   OUTLINE_OIDC_CLIENT_ID: ${OUTLINE_OIDC_CLIENT_ID}
   OUTLINE_OIDC_CLIENT_SECRET: ${OUTLINE_OIDC_CLIENT_SECRET}
+  VAULTWARDEN_OIDC_CLIENT_SECRET: ${VAULTWARDEN_OIDC_CLIENT_SECRET}
 
 services:
   postgresql:

@@ -14,6 +14,20 @@ services:
       DOMAIN: https://${VW_HOST}
       ROCKET_PORT: "8080"
       SIGNUPS_ALLOWED: "false"
+      # Login via authentik (SSO). Only the login: the master password still decrypts the vault.
+      # Existing accounts are linked by email on the first SSO login, no new accounts via SSO.
+      # Master password login stays (SSO_ONLY false). In the Bitwarden apps: "Use single sign-on",
+      # any organization identifier (Vaultwarden ignores it).
+      SSO_ENABLED: "true"
+      SSO_ONLY: "false"
+      SSO_SIGNUPS_ALLOWED: "false"
+      SSO_SIGNUPS_MATCH_EMAIL: "true"
+      # With trailing slash: must equal the issuer in authentik's discovery document
+      SSO_AUTHORITY: https://auth.pmsys.dev/application/o/vaultwarden/
+      SSO_SCOPES: email profile offline_access
+      SSO_PKCE: "true"
+      SSO_CLIENT_ID: vaultwarden
+      SSO_CLIENT_SECRET: ${VW_SSO_CLIENT_SECRET}
     volumes:
       - /srv/data/vaultwarden:/data
     networks: [proxy]

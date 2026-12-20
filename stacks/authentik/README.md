@@ -162,6 +162,17 @@ Der Login per authentik legt einen **eigenen** pgAdmin-Benutzer an (Benutzername
 vom lokalen Admin. Gespeicherte Server sieht er nur, wenn der lokale Admin sie als „Shared“ markiert, sonst neu anlegen.
 Der lokale Login bleibt als Notzugang.
 
+### 9. Vaultwarden (apps-node-1)
+
+Client `vaultwarden` im Blueprint (confidential, nur `family`). Secret `VAULTWARDEN_OIDC_CLIENT_SECRET` im Vault, das
+authentik (Blueprint) und Vaultwarden (`SSO_CLIENT_SECRET`) nutzen. Eigene Zuordnung für `email` mit
+`email_verified: true`, sonst verknüpft Vaultwarden bestehende Konten nicht. SSO ersetzt nur den Login, das
+Master-Passwort entschlüsselt weiter den Tresor. Login mit Master-Passwort bleibt (`SSO_ONLY=false`).
+
+1. Vault: `VAULTWARDEN_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), dann `task site TAGS=komodo_sync`.
+2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=vaultwarden`.
+3. Bitwarden-Apps: „Single Sign-On verwenden“, Org-Kennung beliebig, danach Master-Passwort.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
@@ -174,7 +185,7 @@ Der lokale Login bleibt als Notzugang.
 
 ## Später
 
-- Weitere Apps an authentik: Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
+- Weitere Apps an authentik: trmnl, OpenCloud (Gatus bleibt ohne Login: OIDC würde die Status-API für trmnl sperren). Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
   über den eingebetteten Outpost als Forward-Auth. Komodo bleibt außen vor.
 
 ## Offene Punkte
