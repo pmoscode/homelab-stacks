@@ -12,4 +12,5 @@ run_directory = "stacks/pgadmin"
 webhook_enabled = false
 environment = """
 PGADMIN_HOST=pgadmin.apps.lan
+PGADMIN_OIDC_ISSUER=https://auth.pmsys.dev/application/o/pgadmin/
 """

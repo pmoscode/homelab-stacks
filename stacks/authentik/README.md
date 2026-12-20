@@ -154,6 +154,14 @@ Client `audiobookshelf` im Blueprint (confidential, Secret erzeugt authentik), d
 
 Lokaler Login bleibt an (AudioBooth kann kein OIDC). Der Benutzer `root` lässt sich per OIDC nicht herabstufen.
 
+### 8. pgAdmin (apps-node-1)
+
+Client `pgadmin` im Blueprint: public mit PKCE, nur Gruppe `homelab-admins`. Konfiguration im Stack
+(`PGADMIN_CONFIG_AUTHENTICATION_SOURCES`, `PGADMIN_CONFIG_OAUTH2_CONFIG`), Callback `https://pgadmin.apps.lan/oauth2/authorize`.
+Der Login per authentik legt einen **eigenen** pgAdmin-Benutzer an (Benutzername = E-Mail, Rolle „User“), getrennt
+vom lokalen Admin. Gespeicherte Server sieht er nur, wenn der lokale Admin sie als „Shared“ markiert, sonst neu anlegen.
+Der lokale Login bleibt als Notzugang.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
@@ -166,9 +174,8 @@ Lokaler Login bleibt an (AudioBooth kann kein OIDC). Der Benutzer `root` lässt 
 
 ## Später
 
-- Weitere Apps an authentik: pgAdmin,
-  Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome) über den eingebetteten
-  Outpost als Forward-Auth. Komodo bleibt außen vor.
+- Weitere Apps an authentik: Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
+  über den eingebetteten Outpost als Forward-Auth. Komodo bleibt außen vor.
 
 ## Offene Punkte
 
