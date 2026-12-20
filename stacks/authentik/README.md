@@ -124,6 +124,18 @@ dass `/srv/traefik` auf apps-node-2 existiert (Rolle `tls_internal`).
 Erst jetzt `stacks/gatus/config/config.yaml` pushen (Checks „authentik“ und „Outline“, beide öffentlich), dann
 `task stacks-deploy STACKS=gatus`.
 
+### 6. Paperless (apps-node-1)
+
+Client `paperless` im Blueprint: **public** mit PKCE, ohne Secret, weil die iOS-App Swift Paperless denselben Client
+nutzt (Callback `x-paperless://oidc-callback`). Paperless lädt dafür `allauth.socialaccount.providers.openid_connect`,
+Anbieter `authentik`, Callback `https://paperless.apps.lan/accounts/oidc/authentik/login/callback/`.
+
+1. `task stacks-deploy STACKS=authentik` (legt den Client an), dann `task stacks-deploy STACKS=paperless`.
+2. Keine Registrierung über authentik (`PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS=false`). Jeder bestehende Benutzer meldet
+   sich **einmal lokal** an und verknüpft authentik unter Profil → Verbundene Konten → „authentik“. Danach geht
+   „Anmelden mit authentik“ im Browser und in Swift Paperless (Server-URL, dann authentik wählen).
+3. Lokaler Login, API-Token und Basic Auth bleiben (Notzugang, Browsererweiterungen, Scanner).
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
@@ -136,7 +148,7 @@ Erst jetzt `stacks/gatus/config/config.yaml` pushen (Checks „authentik“ und 
 
 ## Später
 
-- Weitere Apps an authentik: Paperless, Audiobookshelf (AudioBooth kann kein OIDC, lokaler Login bleibt), pgAdmin,
+- Weitere Apps an authentik: Audiobookshelf (AudioBooth kann kein OIDC, lokaler Login bleibt), pgAdmin,
   Gatus, trmnl, Vaultwarden, OpenCloud. Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome) über den eingebetteten
   Outpost als Forward-Auth. Komodo bleibt außen vor.
 

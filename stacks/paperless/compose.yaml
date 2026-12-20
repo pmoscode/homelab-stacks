@@ -29,6 +29,15 @@ services:
       PAPERLESS_DBPASS: ${PAPERLESS_DBPASS}
       PAPERLESS_OCR_LANGUAGE: deu
       PAPERLESS_CONSUMER_POLLING: "20"
+      # Login via authentik (OIDC, public client "paperless" with PKCE, shared with the iOS app
+      # Swift Paperless). The local login stays as fallback and for API/apps with a password.
+      # No sign-ups: an existing user links authentik once (Profile -> Connect) after a local login.
+      PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
+      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS: >-
+        {"openid_connect": {"SCOPE": ["openid", "profile", "email"], "OAUTH_PKCE_ENABLED": true,
+        "APPS": [{"provider_id": "authentik", "name": "authentik", "client_id": "paperless", "secret": "",
+        "settings": {"server_url": "${PAPERLESS_OIDC_ISSUER}", "oauth_pkce_enabled": true}}]}}
     volumes:
       - /srv/data/paperless/data:/usr/src/paperless/data
       - /srv/data/paperless/media:/usr/src/paperless/media

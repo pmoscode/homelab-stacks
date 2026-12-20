@@ -3,7 +3,7 @@
 # PAPERLESS_* secrets are Komodo secret variables (homelab-komodo vault: vault_komodo_variables).
 [[stack]]
 name = "paperless"
-description = "Document management (LAN only)"
+description = "Document management (LAN only, login via authentik)"
 
 [stack.config]
 server = "apps-node-1"
@@ -13,6 +13,7 @@ run_directory = "stacks/paperless"
 webhook_enabled = false
 environment = """
 PAPERLESS_HOST=paperless.apps.lan
+PAPERLESS_OIDC_ISSUER=https://auth.pmsys.dev/application/o/paperless/
 PAPERLESS_SECRET_KEY=[[PAPERLESS_SECRET_KEY]]
 PAPERLESS_DBPASS=[[PAPERLESS_DBPASS]]
 """
