@@ -20,4 +20,8 @@ SERMON_SMTP_HOST=mail.pmsys.de
 SERMON_SMTP_PORT=465
 SERMON_SMTP_TLS=tls
 SERMON_SMTP_FROM=SerMon <info@pmoscode.de>
+SERMON_OIDC_ISSUER=https://auth.pmsys.dev/application/o/sermon/
+SERMON_OIDC_CLIENT_ID=sermon
+SERMON_OIDC_NAME=authentik
+SERMON_OUTBOUND_ALLOWLIST=10.0.1.15
 """

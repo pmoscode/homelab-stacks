@@ -61,6 +61,13 @@ x-server-environment: &server-environment
   SERMON_SMTP_FROM: ${SERMON_SMTP_FROM:?set SERMON_SMTP_FROM}
   SERMON_SMTP_USERNAME_FILE: /run/secrets/smtp_username
   SERMON_SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+  # Login via authentik (OIDC, confidential client "sermon", only homelab-admins). The secret is a
+  # file from the vault (role sermon_server, same value as the Komodo variable authentik reads).
+  # auth.pmsys.dev resolves to Zoraxy (10.0.1.15) in the LAN: SERMON_OUTBOUND_ALLOWLIST.
+  SERMON_OIDC_ISSUER: ${SERMON_OIDC_ISSUER:-}
+  SERMON_OIDC_CLIENT_ID: ${SERMON_OIDC_CLIENT_ID:-}
+  SERMON_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+  SERMON_OIDC_NAME: ${SERMON_OIDC_NAME:-}
 
 services:
   postgres:
@@ -117,7 +124,7 @@ services:
     environment:
       <<: *server-environment
       SERMON_DATABASE_MIGRATE_URL_FILE: /run/secrets/database_migrate_url
-    secrets: [database_url, database_migrate_url, smtp_username, smtp_password]
+    secrets: [database_url, database_migrate_url, smtp_username, smtp_password, oidc_client_secret]
     volumes:
       - ${SERMON_DATA_DIR:-/srv/data/sermon}/state:/var/lib/sermon
     networks: [internal]
@@ -129,7 +136,7 @@ services:
     image: ghcr.io/pmoscode/sermon-server:1.1.1@sha256:7706a978023fcda670a90658a5492db1410d27da4933a99142f26f0a2c1285f8
     container_name: sermon
     environment: *server-environment
-    secrets: [database_url, smtp_username, smtp_password]
+    secrets: [database_url, smtp_username, smtp_password, oidc_client_secret]
     volumes:
       # Master keys (UID 65532), created by init. Backed up by restic with /srv/data.
       - ${SERMON_DATA_DIR:-/srv/data/sermon}/state:/var/lib/sermon
@@ -233,5 +240,6 @@ secrets:
   backup_recipients: { file: "${SERMON_SECRETS_DIR:-/srv/secrets/sermon}/backup_recipients" }
   smtp_username: { file: "${SERMON_SECRETS_DIR:-/srv/secrets/sermon}/smtp_username" }
   smtp_password: { file: "${SERMON_SECRETS_DIR:-/srv/secrets/sermon}/smtp_password" }
+  oidc_client_secret: { file: "${SERMON_SECRETS_DIR:-/srv/secrets/sermon}/oidc_client_secret" }
   master_keys: { file: "${SERMON_SECRETS_DIR:-/srv/secrets/sermon}/master_keys" }
   backup_identity: { file: "${SERMON_SECRETS_DIR:-/srv/secrets/sermon}/backup_identity" }

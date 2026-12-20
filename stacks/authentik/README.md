@@ -202,6 +202,18 @@ das Display nutzt seinen API-Key.
 1. Vault: `TRMNL_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), `task site TAGS=komodo_sync`.
 2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=trmnl`.
 
+### 12. SerMon (apps-node-1)
+
+Client `sermon` (confidential, nur `homelab-admins`). Secret `SERMON_OIDC_CLIENT_SECRET` in `vault_komodo_variables`:
+authentik liest es als Komodo-Variable, SerMon als Datei `/srv/secrets/sermon/oidc_client_secret` (Rolle
+`sermon_server`). SerMon erreicht `auth.pmsys.dev` im LAN über Zoraxy, daher `SERMON_OUTBOUND_ALLOWLIST=10.0.1.15`.
+
+1. Vault: `SERMON_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), dann `task site TAGS=komodo_sync,sermon`.
+2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=sermon`.
+3. In SerMon angemeldet unter „Kontosicherheit“ authentik verknüpfen (SerMon ordnet über Issuer und Subject zu,
+   nie über die E-Mail). Rollen aus Gruppen optional unter „Organisation“ → „SSO-Gruppen“ (`homelab-admins`).
+   2FA: `SERMON_OIDC_MFA=amr` (Standard), authentik setzt `amr` nur mit zweitem Faktor.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
