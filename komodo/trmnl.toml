@@ -13,4 +13,5 @@ webhook_enabled = false
 environment = """
 TRMNL_HOST=trmnl.pmsys.dev
 TRMNL_APP_KEY=[[TRMNL_APP_KEY]]
+TRMNL_OIDC_CLIENT_SECRET=[[TRMNL_OIDC_CLIENT_SECRET]]
 """

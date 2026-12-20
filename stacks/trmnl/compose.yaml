@@ -17,6 +17,13 @@ services:
       FORCE_HTTPS: "1"
       PHP_OPCACHE_ENABLE: "1"
       TRMNL_PROXY_REFRESH_MINUTES: "5"
+      # Login via authentik (only homelab-admins). The account is linked by email on the first
+      # login (authentik attribute legacy_email), the password login stays.
+      OIDC_ENABLED: "true"
+      OIDC_ENDPOINT: https://auth.pmsys.dev/application/o/trmnl
+      OIDC_CLIENT_ID: trmnl
+      OIDC_CLIENT_SECRET: ${TRMNL_OIDC_CLIENT_SECRET}
+      OIDC_SCOPES: openid,profile,email
     volumes:
       - /srv/data/trmnl/database:/var/www/html/database/storage
       - /srv/data/trmnl/generated:/var/www/html/storage/app/public/images/generated

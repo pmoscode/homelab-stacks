@@ -168,8 +168,9 @@ Client `vaultwarden` im Blueprint (confidential, nur `family`). Secret `VAULTWAR
 authentik (Blueprint) und Vaultwarden (`SSO_CLIENT_SECRET`) nutzen. Eigene Zuordnung für `email` mit
 `email_verified: true`, sonst verknüpft Vaultwarden bestehende Konten nicht. SSO ersetzt nur den Login, das
 Master-Passwort entschlüsselt weiter den Tresor. Login mit Master-Passwort bleibt (`SSO_ONLY=false`).
-Weicht die E-Mail des Vaultwarden-Kontos von der in authentik ab: am Benutzer das Attribut
-`vaultwarden_email: <adresse>` setzen (Directory → Users → Bearbeiten → Attribute), nur Vaultwarden sieht sie.
+Weicht die E-Mail des Kontos in der App von der in authentik ab: am Benutzer das Attribut
+`legacy_email: <adresse>` setzen (Directory → Users → Bearbeiten → Attribute). Nur Vaultwarden und trmnl sehen sie
+(Zuordnung „Homelab: email (verified)“), der alte Name `vaultwarden_email` geht weiter.
 
 1. Vault: `VAULTWARDEN_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), dann `task site TAGS=komodo_sync`.
 2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=vaultwarden`.
@@ -192,6 +193,15 @@ Traefik schreibt `https://auth.pmsys.dev/.well-known/openid-configuration` auf d
 - Apps (Desktop, iOS, Android) einmal neu anmelden.
 - Zurück zum eingebauten Login: die OIDC-Variablen in `stacks/opencloud/compose.yaml` entfernen, neu deployen.
 
+### 11. trmnl (apps-node-1)
+
+Client `trmnl` im Blueprint (confidential, nur `homelab-admins`), Secret `TRMNL_OIDC_CLIENT_SECRET` im Vault (authentik
+und trmnl). trmnl verknüpft über die E-Mail (`legacy_email`) und legt sonst ein neues Konto an. Passwort-Login bleibt,
+das Display nutzt seinen API-Key.
+
+1. Vault: `TRMNL_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), `task site TAGS=komodo_sync`.
+2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=trmnl`.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
@@ -204,7 +214,7 @@ Traefik schreibt `https://auth.pmsys.dev/.well-known/openid-configuration` auf d
 
 ## Später
 
-- Weitere Apps an authentik: trmnl (Gatus bleibt ohne Login: OIDC würde die Status-API für trmnl sperren). Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
+- Weitere Apps an authentik: keine mit eigenem OIDC mehr (Gatus bleibt ohne Login: OIDC würde die Status-API für trmnl sperren). Apps ohne OIDC (JDownloader, WP-Wächter, Navidrome)
   über den eingebetteten Outpost als Forward-Auth. Komodo bleibt außen vor.
 
 ## Offene Punkte
