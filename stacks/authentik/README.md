@@ -168,6 +168,8 @@ Client `vaultwarden` im Blueprint (confidential, nur `family`). Secret `VAULTWAR
 authentik (Blueprint) und Vaultwarden (`SSO_CLIENT_SECRET`) nutzen. Eigene Zuordnung für `email` mit
 `email_verified: true`, sonst verknüpft Vaultwarden bestehende Konten nicht. SSO ersetzt nur den Login, das
 Master-Passwort entschlüsselt weiter den Tresor. Login mit Master-Passwort bleibt (`SSO_ONLY=false`).
+Weicht die E-Mail des Vaultwarden-Kontos von der in authentik ab: am Benutzer das Attribut
+`vaultwarden_email: <adresse>` setzen (Directory → Users → Bearbeiten → Attribute), nur Vaultwarden sieht sie.
 
 1. Vault: `VAULTWARDEN_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), dann `task site TAGS=komodo_sync`.
 2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=vaultwarden`.

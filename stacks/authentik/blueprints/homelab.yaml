@@ -247,8 +247,11 @@ entries:
     attrs:
       scope_name: email
       description: Email address (set by the admin, treated as verified)
+      # User attribute "vaultwarden_email" overrides the address, for accounts created in
+      # Vaultwarden with another email (only this provider sees it).
       expression: |
-        return {"email": request.user.email, "email_verified": True}
+        email = request.user.attributes.get("vaultwarden_email") or request.user.email
+        return {"email": email, "email_verified": True}
 
   - model: authentik_providers_oauth2.oauth2provider
     id: provider-vaultwarden
