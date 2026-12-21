@@ -23,7 +23,7 @@ x-wpw-env: &wpw-env
 
 services:
   wp-waechter-collector:
-    image: ghcr.io/pmoscode/wp-waechter:0.5.0
+    image: ghcr.io/pmoscode/wp-waechter:0.6.0
     container_name: wp-waechter-collector
     command: ["/app/backend/.venv/bin/wpwaechter", "collect"]
     restart: unless-stopped
@@ -52,7 +52,7 @@ services:
       - no-new-privileges:true
 
   wp-waechter:
-    image: ghcr.io/pmoscode/wp-waechter:0.5.0
+    image: ghcr.io/pmoscode/wp-waechter:0.6.0
     container_name: wp-waechter
     command: ["/app/backend/.venv/bin/wpwaechter", "serve"]
     restart: unless-stopped
