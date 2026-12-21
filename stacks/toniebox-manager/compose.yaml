@@ -4,7 +4,7 @@
 # Distroless image (no shell, no wget): no Docker healthcheck, the app serves /health.
 services:
   toniebox-manager:
-    image: ghcr.io/pmoscode/toniebox-manager:0.1.4
+    image: ghcr.io/pmoscode/toniebox-manager:0.2.0
     container_name: toniebox-manager
     restart: unless-stopped
     user: "65532:65532"
@@ -23,6 +23,12 @@ services:
       ADMIN_EMAIL: ${TONIEBOX_ADMIN_EMAIL}
       ADMIN_PASSWORD: ${TONIEBOX_ADMIN_PASSWORD}
       SESSION_SECRET: ${TONIEBOX_SESSION_SECRET}
+      # Login via authentik (client toniebox-manager in the authentik blueprint), password login stays
+      OIDC_ISSUER: ${TONIEBOX_OIDC_ISSUER}
+      OIDC_CLIENT_ID: toniebox-manager
+      OIDC_CLIENT_SECRET: ${TONIEBOX_OIDC_CLIENT_SECRET}
+      OIDC_REDIRECT_URL: https://${TONIEBOX_HOST}/auth/oidc/callback
+      OIDC_NAME: authentik
     volumes:
       - /srv/data/toniebox-manager/storage:/app/storage
     security_opt:

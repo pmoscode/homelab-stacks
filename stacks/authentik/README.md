@@ -214,6 +214,16 @@ authentik liest es als Komodo-Variable, SerMon als Datei `/srv/secrets/sermon/oi
    nie über die E-Mail). Rollen aus Gruppen optional unter „Organisation“ → „SSO-Gruppen“ (`homelab-admins`).
    2FA: `SERMON_OIDC_MFA=amr` (Standard), authentik setzt `amr` nur mit zweitem Faktor.
 
+### 13. Toniebox-Manager (apps-node-1)
+
+Client `toniebox-manager` (confidential mit PKCE, nur `homelab-admins`), Secret `TONIEBOX_OIDC_CLIENT_SECRET` im Vault
+(authentik und Toniebox-Manager), ab Image 0.2.0. Die App verknüpft beim ersten Login über die bestätigte E-Mail
+(`legacy_email`, Zuordnung „Homelab: email (verified)“), danach über Issuer und Subject. Sie legt keine Benutzer an,
+Rollen bleiben in der App, der Passwort-Login bleibt.
+
+1. Vault: `TONIEBOX_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), `task site TAGS=komodo_sync`.
+2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=toniebox-manager`.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf
