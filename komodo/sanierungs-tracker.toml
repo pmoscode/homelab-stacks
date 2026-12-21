@@ -16,4 +16,6 @@ registry_provider = "ghcr.io"
 registry_account = "pmoscode"
 environment = """
 SANIERUNG_HOST=sanierung.apps.lan
+SANIERUNG_OIDC_ISSUER=https://auth.pmsys.dev/application/o/sanierungs-tracker/
+SANIERUNG_OIDC_CLIENT_SECRET=[[SANIERUNG_OIDC_CLIENT_SECRET]]
 """

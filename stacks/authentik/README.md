@@ -224,6 +224,16 @@ Rollen bleiben in der App, der Passwort-Login bleibt.
 1. Vault: `TONIEBOX_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), `task site TAGS=komodo_sync`.
 2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=toniebox-manager`.
 
+### 14. Sanierungs-Tracker (apps-node-1)
+
+Client `sanierungs-tracker` (confidential mit PKCE, Gruppe `family`), Secret `SANIERUNG_OIDC_CLIENT_SECRET` im Vault
+(authentik und Tracker), ab Image 0.2.0. Der Tracker verknüpft beim ersten Login über `preferred_username` = Login
+(peter), danach über Issuer und Subject. Unbekannte Konten (caro, josy) legt er als Benutzer mit Rolle `user` an; sie
+sehen keine Projekte, bis der Eigentümer sie unter „Zusammenarbeit“ freigibt. Der Passwort-Login bleibt.
+
+1. Vault: `SANIERUNG_OIDC_CLIENT_SECRET` (`openssl rand -hex 32`), `task site TAGS=komodo_sync`.
+2. `task stacks-deploy STACKS=authentik`, dann `task stacks-deploy STACKS=sanierungs-tracker`.
+
 ## Betrieb
 
 - Backup: nächtlicher `pg_dumpall` von `authentik-postgres` und `outline-postgres` nach `/srv/backup/postgres` auf

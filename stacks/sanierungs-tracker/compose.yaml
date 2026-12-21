@@ -7,7 +7,7 @@
 # Distroless image (no shell, no wget): no Docker healthcheck, Gatus checks /health/ready.
 services:
   sanierungs-tracker:
-    image: ghcr.io/pmoscode/sanierungs-tracker:0.1.2
+    image: ghcr.io/pmoscode/sanierungs-tracker:0.2.0
     container_name: sanierungs-tracker
     restart: unless-stopped
     user: "65532:65532"
@@ -19,6 +19,13 @@ services:
       SANIERUNG_BASE_URL: https://${SANIERUNG_HOST}
       SANIERUNG_TIMEZONE: Europe/Berlin
       SANIERUNG_LOG_LEVEL: info
+      # Login via authentik (client sanierungs-tracker in the authentik blueprint, group family),
+      # password login stays. Unknown accounts become users with role "user" (no projects until shared).
+      SANIERUNG_OIDC_ISSUER: ${SANIERUNG_OIDC_ISSUER}
+      SANIERUNG_OIDC_CLIENT_ID: sanierungs-tracker
+      SANIERUNG_OIDC_CLIENT_SECRET: ${SANIERUNG_OIDC_CLIENT_SECRET}
+      SANIERUNG_OIDC_NAME: authentik
+      SANIERUNG_OIDC_AUTO_CREATE: "true"
     volumes:
       - /srv/data/sanierungs-tracker:/data
     # SIGTERM stops the server in order (up to 10 s for requests), then closes the database.
