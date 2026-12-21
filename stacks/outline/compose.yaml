@@ -10,7 +10,7 @@
 # SECRET_KEY encrypts data in the database: never change it, a restore needs the same key.
 services:
   outline:
-    image: outlinewiki/outline:1.13.0
+    image: outlinewiki/outline:1.14.0
     container_name: outline
     restart: unless-stopped
     depends_on:
