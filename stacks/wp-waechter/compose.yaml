@@ -20,6 +20,9 @@ x-wpw-env: &wpw-env
   WPW_MODE: observe
   # Fixed tariff, energy price in EUR/kWh (costs in the UI and hints).
   WPW_TARIFF__PRICE_EUR_PER_KWH: "0.2666"
+  # No circulation pump: the controller output switches, but the return line is closed
+  # (gravity circulation, valve shut). Empty hides the circulation display.
+  WPW_EBUSD__CIRCULATION_KEY: ""
 
 services:
   wp-waechter-collector:
