@@ -85,7 +85,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `audiobookshelf` | `books.pmsys.dev`                  | öffentlich, Hörbücher lokal (~90 GB), Version fest 2.35.0  |
 | `toniebox-manager` | `tonie.apps.lan`                  | intern, SQLite, distroless, Secrets `TONIEBOX_*`           |
 | `sanierungs-tracker` | `sanierung.apps.lan`                | intern, SQLite, privates Image (ghcr.io, Registry-Konto in Komodo), Datenordner vor dem ersten Deploy anlegen (UID 65532) |
-| `wp-waechter` | `wp.apps.lan`                         | intern, SQLite, privates Image (ghcr.io), Wärmepumpe über ebusd/MQTT (Mosquitto in Home Assistant), Secret `WPW_MQTT_PASSWORD`, Datenordner vor dem ersten Deploy anlegen (UID 65532); zwei Dienste aus einem Image: `wp-waechter-collector` (schreibt) und `wp-waechter` (Oberfläche) |
+| `wp-waechter` | `wp.apps.lan`                         | intern, SQLite, privates Image (ghcr.io), Wärmepumpe über ebusd/MQTT (Mosquitto in Home Assistant), Secrets `WPW_MQTT_PASSWORD` und `WPW_HA_TOKEN`, Datenordner vor dem ersten Deploy anlegen (UID 65532); zwei Dienste aus einem Image: `wp-waechter-collector` (schreibt) und `wp-waechter` (Oberfläche) |
 | `jdownloader` | `jd.apps.lan`                        | intern, Daten auf dem NAS (`/mnt/nas/jdownloader`)          |
 | `paperless`  | `paperless.apps.lan`                  | intern, Postgres (`db`), eigenes Redis, consume auf dem NAS |
 | `opencloud`  | `cloud.apps.lan`                      | intern, PosixFS auf dem NAS (`/mnt/opencloud`), eingebauter IdP |

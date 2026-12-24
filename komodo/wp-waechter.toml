@@ -2,7 +2,8 @@
 # (Stack -> Deploy) after creating the data directory (see stacks/wp-waechter/compose.yaml).
 # The image is private on ghcr.io: Komodo logs in with the registry account from homelab-komodo
 # (vault_komodo_ghcr_username/vault_komodo_ghcr_token); registry_account must be that username.
-# WPW_MQTT_PASSWORD is a Komodo secret variable (homelab-komodo vault: vault_komodo_variables).
+# WPW_MQTT_PASSWORD and WPW_HA_TOKEN are Komodo secret variables (homelab-komodo vault:
+# vault_komodo_variables).
 [[stack]]
 name = "wp-waechter"
 description = "Heat pump monitor via ebusd (LAN only)"
@@ -19,4 +20,5 @@ environment = """
 WPW_HOST=wp.apps.lan
 WPW_MQTT_HOST=10.0.3.150
 WPW_MQTT_PASSWORD=[[WPW_MQTT_PASSWORD]]
+WPW_HA_TOKEN=[[WPW_HA_TOKEN]]
 """

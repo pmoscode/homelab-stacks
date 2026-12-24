@@ -23,6 +23,9 @@ x-wpw-env: &wpw-env
   # No circulation pump: the controller output switches, but the return line is closed
   # (gravity circulation, valve shut). Empty hides the circulation display.
   WPW_EBUSD__CIRCULATION_KEY: ""
+  # Room temperature sensors in Home Assistant (JSON list), the UI shows their mean.
+  # Living room only: the kitchen is distorted by cooking.
+  WPW_HOMEASSISTANT__ROOM_SENSORS: '["sensor.se_zb_001_temperatur"]'
 
 services:
   wp-waechter-collector:
@@ -37,7 +40,11 @@ services:
       WPW_MQTT__HOST: ${WPW_MQTT_HOST}
       WPW_MQTT__USERNAME: wpwaechter
       WPW_MQTT__PASSWORD: ${WPW_MQTT_PASSWORD}
-      WPW_HOMEASSISTANT__ENABLED: "false"
+      # Room temperatures from Home Assistant (REST API, read only), HA runs on the same host
+      # as Mosquitto. Token of the non-admin HA user "wpwaechter".
+      WPW_HOMEASSISTANT__ENABLED: "true"
+      WPW_HOMEASSISTANT__URL: http://${WPW_MQTT_HOST}:8123
+      WPW_HOMEASSISTANT__TOKEN: ${WPW_HA_TOKEN}
       # Open-Meteo forecast, location rounded to 0.1° (~10 km) on purpose.
       WPW_WEATHER__ENABLED: "true"
       WPW_WEATHER__LATITUDE: "52.1"
