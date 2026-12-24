@@ -62,13 +62,17 @@ services:
       - no-new-privileges:true
 
   wp-waechter:
-    image: ghcr.io/pmoscode/wp-waechter:0.6.0
+    image: ghcr.io/pmoscode/wp-waechter:0.7.0
     container_name: wp-waechter
     command: ["/app/backend/.venv/bin/wpwaechter", "serve"]
     restart: unless-stopped
     user: "65532:65532"
     environment:
       <<: *wpw-env
+      # Display names of the room sensors (JSON object). Web only: the collector (0.6.0) does
+      # not know this setting and refuses unknown ones. Add a new room to ROOM_SENSORS above and
+      # its name here.
+      WPW_HOMEASSISTANT__ROOM_NAMES: '{"sensor.se_zb_001_temperatur": "Wohnzimmer"}'
     volumes:
       - /srv/data/wp-waechter:/data
     security_opt:
