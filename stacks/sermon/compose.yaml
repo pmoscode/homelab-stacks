@@ -133,7 +133,7 @@ services:
 
   server:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.1.1@sha256:7706a978023fcda670a90658a5492db1410d27da4933a99142f26f0a2c1285f8
+    image: ghcr.io/pmoscode/sermon-server:1.2.0-rc.2
     container_name: sermon
     environment: *server-environment
     secrets: [database_url, smtp_username, smtp_password, oidc_client_secret]
