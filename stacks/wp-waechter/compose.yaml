@@ -25,7 +25,7 @@ x-wpw-env: &wpw-env
   WPW_EBUSD__CIRCULATION_KEY: ""
   # Room temperature sensors in Home Assistant (JSON list), the UI shows their mean.
   # Living room only: the kitchen is distorted by cooking.
-  WPW_HOMEASSISTANT__ROOM_SENSORS: '["sensor.se_zb_001_temperatur"]'
+  WPW_HOMEASSISTANT__ROOM_SENSORS: '["sensor.se_zb_001_temperatur", "sensor.arbeitszimmer_se_zb_003_temperatur", "sensor.se_zb_004_temperatur"]'
 
 services:
   wp-waechter-collector:
@@ -72,7 +72,7 @@ services:
       # Display names of the room sensors (JSON object). Web only: the collector (0.6.0) does
       # not know this setting and refuses unknown ones. Add a new room to ROOM_SENSORS above and
       # its name here.
-      WPW_HOMEASSISTANT__ROOM_NAMES: '{"sensor.se_zb_001_temperatur": "Wohnzimmer"}'
+      WPW_HOMEASSISTANT__ROOM_NAMES: '{"sensor.se_zb_001_temperatur": "Wohnzimmer", "sensor.arbeitszimmer_se_zb_003_temperatur": "Arbeitszimmer", "sensor.se_zb_004_temperatur": "Schlafzimmer Eltern"}'
     volumes:
       - /srv/data/wp-waechter:/data
     security_opt:
