@@ -1,4 +1,4 @@
-# SerMon (server monitoring, own project pmoscode/SerMon) in test operation, release candidate.
+# SerMon (server monitoring, own project pmoscode/SerMon) in test operation.
 # LAN only: web UI https://${SERMON_DOMAIN} (Traefik websecure, own CA), agents on port 8443 (mTLS,
 # published directly so the server sees the agents' addresses; nftables: LAN only).
 #
@@ -118,7 +118,7 @@ services:
   # installation runs "init" here instead (homelab-komodo: task sermon-init).
   migrate:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.2.0-rc.2@sha256:bf9c8f4ed31cc3a95e85849c7de35073b2da9cf914bcf9d27db4897f698ab86c
+    image: ghcr.io/pmoscode/sermon-server:1.2.0@sha256:9736b18dcad98f0fd43cdd2205e97cf8b50789379f256707f7004991cfeeb9b8
     command: ["migrate"]
     restart: "no"
     environment:
@@ -133,7 +133,7 @@ services:
 
   server:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.2.0-rc.2
+    image: ghcr.io/pmoscode/sermon-server:1.2.0@sha256:9736b18dcad98f0fd43cdd2205e97cf8b50789379f256707f7004991cfeeb9b8
     container_name: sermon
     environment: *server-environment
     secrets: [database_url, smtp_username, smtp_password, oidc_client_secret]
@@ -163,7 +163,7 @@ services:
   #   docker compose run --rm --no-deps -T backup > /srv/backup/sermon/sermon-<time>.backup
   backup:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.2.0-rc.2@sha256:bf9c8f4ed31cc3a95e85849c7de35073b2da9cf914bcf9d27db4897f698ab86c
+    image: ghcr.io/pmoscode/sermon-server:1.2.0@sha256:9736b18dcad98f0fd43cdd2205e97cf8b50789379f256707f7004991cfeeb9b8
     command: ["backup", "--out", "-"]
     restart: "no"
     profiles: [backup]
@@ -186,7 +186,7 @@ services:
   # deleted again afterwards.
   restore:
     <<: *hardened
-    image: ghcr.io/pmoscode/sermon-server:1.2.0-rc.2@sha256:bf9c8f4ed31cc3a95e85849c7de35073b2da9cf914bcf9d27db4897f698ab86c
+    image: ghcr.io/pmoscode/sermon-server:1.2.0@sha256:9736b18dcad98f0fd43cdd2205e97cf8b50789379f256707f7004991cfeeb9b8
     command: ["restore", "--in", "-", "--install-master-keys", "/var/lib/sermon/master_keys"]
     restart: "no"
     profiles: [restore]

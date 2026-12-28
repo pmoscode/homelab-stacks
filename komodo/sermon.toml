@@ -5,7 +5,7 @@
 # role sermon_server). migrate exits after the migrations, backup/restore only run on demand.
 [[stack]]
 name = "sermon"
-description = "SerMon server monitoring, test operation of the release candidate (LAN only)"
+description = "SerMon server monitoring, test operation (LAN only)"
 
 [stack.config]
 server = "apps-node-1"

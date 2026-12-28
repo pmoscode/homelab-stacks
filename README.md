@@ -91,7 +91,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `opencloud`  | `cloud.apps.lan`                      | intern, PosixFS auf dem NAS (`/mnt/opencloud`), eingebauter IdP |
 | `vaultwarden`    | `vault.pmsys.dev`                  | öffentlich, SQLite, Admin-Token/SMTP in `config.json`      |
 | `minecraft`  | `mc.apps.lan:25565`, Karte `:8080`    | intern, Fabric 26.2, läuft dauerhaft (lazymc startet ihn, legt ihn nicht schlafen), Komodo-Alarme aus |
-| `sermon`     | `sermon.apps.lan`, Agents `:8443`     | intern, SerMon-Testbetrieb (Release-Kandidat), eigene TimescaleDB und Loki, Netz `sermon_edge`, Secrets als Dateien (homelab-komodo, Rolle `sermon_server`) |
+| `sermon`     | `sermon.apps.lan`, Agents `:8443`     | intern, SerMon-Testbetrieb, eigene TimescaleDB und Loki, Netz `sermon_edge`, Secrets als Dateien (homelab-komodo, Rolle `sermon_server`) |
 
 ### Portal (`https://apps.lan/`)
 
