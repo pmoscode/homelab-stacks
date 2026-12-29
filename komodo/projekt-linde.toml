@@ -7,7 +7,7 @@ name = "projekt-linde"
 description = "Test server (LAN only)"
 
 [stack.config]
-server = "apps-node-1"
+server = "apps-node-2"
 repo = "pmoscode/homelab-stacks"
 branch = "main"
 run_directory = "stacks/projekt-linde"

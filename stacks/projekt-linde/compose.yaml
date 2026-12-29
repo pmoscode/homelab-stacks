@@ -1,7 +1,7 @@
-# Projekt Linde: game server (Godot, private image from its own release workflow), LAN only, no web interface.
+# Projekt Linde: game server on apps-node-2 (Godot, private image from its own release workflow), LAN only, no web interface.
 # The stack keeps a neutral name and description on purpose: the portal lists every stack.
-# Clients find it by broadcast (UDP 24681) or by the fixed address 10.0.1.230, the game itself runs on UDP 24680.
-# Both ports are opened for the LAN in homelab-komodo (host_vars/apps-node-1.yml).
+# Clients find it by broadcast (UDP 24681) or by the fixed address 10.0.1.231, the game itself runs on UDP 24680.
+# Both ports are opened for the LAN in homelab-komodo (host_vars/apps-node-2.yml).
 # Server and clients need the same version: raise the tag only together with the games.
 #
 # World, heroes and server.json (allowed devices) in /srv/data/projekt-linde (UID 1000), plain JSON files,
