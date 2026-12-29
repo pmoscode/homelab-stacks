@@ -17,9 +17,9 @@ services:
     environment:
       WORLD_DIR: /welten/lindengrund
       TZ: Europe/Berlin
-    ports:
-      - "24680:24680/udp"      # game
-      - "24681:24681/udp"      # discovery
+    # UDP 24680 (game) and 24681 (discovery). Host network, because docker-proxy drops the reply to a broadcast:
+    # with published ports the clients never find the server by themselves (checked 2026-12-29, Docker 29.10.2).
+    network_mode: host
     volumes:
       - /srv/data/projekt-linde:/welten
     # The entrypoint turns SIGTERM into "save and quit" (takes about a second).
