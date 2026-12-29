@@ -1,0 +1,20 @@
+# App stack: no "deploy = true". New app without migration: run homelab-komodo first (directory, firewall),
+# then deploy it once by hand (see stacks/projekt-linde/compose.yaml).
+# Neutral name and description on purpose, the portal shows both.
+# The image is private on ghcr.io: Komodo logs in with the registry account from homelab-komodo.
+[[stack]]
+name = "projekt-linde"
+description = "Test server (LAN only)"
+
+[stack.config]
+server = "apps-node-1"
+repo = "pmoscode/homelab-stacks"
+branch = "main"
+run_directory = "stacks/projekt-linde"
+webhook_enabled = false
+registry_provider = "ghcr.io"
+registry_account = "pmoscode"
+environment = """
+# No web interface, no link in the portal
+PORTAL_URL=none
+"""

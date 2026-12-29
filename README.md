@@ -91,6 +91,7 @@ Dienste, die die Docker-API brauchen (z. B. Alloy), hängen sich an dasselbe Net
 | `opencloud`  | `cloud.apps.lan`                      | intern, PosixFS auf dem NAS (`/mnt/opencloud`), eingebauter IdP |
 | `vaultwarden`    | `vault.pmsys.dev`                  | öffentlich, SQLite, Admin-Token/SMTP in `config.json`      |
 | `minecraft`  | `mc.apps.lan:25565`, Karte `:8080`    | intern, Fabric 26.2, läuft dauerhaft (lazymc startet ihn, legt ihn nicht schlafen), Komodo-Alarme aus |
+| `projekt-linde` | `10.0.1.230`, UDP 24680 und 24681   | intern, keine Weboberfläche, privates Image (ghcr.io), Daten in `/srv/data/projekt-linde` (UID 1000), Name und Beschreibung absichtlich neutral |
 | `sermon`     | `sermon.apps.lan`, Agents `:8443`     | intern, SerMon-Testbetrieb, eigene TimescaleDB und Loki, Netz `sermon_edge`, Secrets als Dateien (homelab-komodo, Rolle `sermon_server`) |
 
 ### Portal (`https://apps.lan/`)
@@ -145,6 +146,8 @@ gemergt. Die Übersicht steht im Issue „Dependency Dashboard“.
 - **WP-Wächter** (`ghcr.io/pmoscode/wp-waechter`) ist aus demselben Grund ausgenommen: Nach einem Release (Tag `vX.Y.Z`
   in WP-Wächter) den Tag `X.Y.Z` in der Compose-Datei von Hand setzen. Betrifft das Release nur Oberfläche oder
   Auswertung, nur den Tag von `wp-waechter` erhöhen; dann läuft der Datensammler beim Deploy ungestört weiter.
+- **Projekt Linde** ist ebenfalls ausgenommen: Nach einem Release (Tag `vX.Y.Z` im Spiel-Repo) den Tag `X.Y.Z` in der
+  Compose-Datei von Hand setzen und deployen. Server und Spiele brauchen dieselbe Version.
 - **SerMon** (`ghcr.io/pmoscode/sermon-server`): Tag und Digest, Versionen nach SemVer (vom Kandidaten `-rc.N` zum
   nächsten Kandidaten oder zum Release). Vor dem Merge die Signatur mit cosign prüfen und vergleichen, ob cosign den
   Digest des PRs nennt (Befehl im PR); `initdb/` und `loki/` mit `deploy/compose/` des Tags vergleichen. Nach dem
