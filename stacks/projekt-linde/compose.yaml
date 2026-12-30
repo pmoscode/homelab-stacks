@@ -11,7 +11,7 @@
 # the stack once every device has been there.
 services:
   projekt-linde:
-    image: ghcr.io/pmoscode/josys-quest-server:0.2.0
+    image: ghcr.io/pmoscode/josys-quest-server:0.3.0
     container_name: projekt-linde
     restart: unless-stopped
     environment:
